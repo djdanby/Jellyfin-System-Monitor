@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-System-Monitor/main/logo.png",
     "versions": [
       {
+        "version": "1.0.0.2",
+        "changelog": "After the first install only the small gauge icon is shown in the header – one click drops down all values. / Nach der Erstinstallation erscheint oben nur das kleine Tacho-Symbol – ein Klick klappt alle Werte auf.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/djdanby/Jellyfin-System-Monitor/releases/download/v1.0.0.2/jellyfin-system-monitor_1.0.0.2.zip",
+        "checksum": "30564e6b3ac1d30dcc5509118993968e",
+        "timestamp": "2026-12-19T21:30:00Z"
+      },
+      {
         "version": "1.0.0.1",
         "changelog": "After the first install only CPU and GPU are shown – RAM, JLF and disks can be switched on when needed. The display now also shrinks when it would cover the header tabs (Home, Favorites …). / Nach der Erstinstallation sind nur CPU und GPU an – RAM, JLF und Festplatten bei Bedarf dazuschalten. Die Anzeige verkleinert sich jetzt auch, wenn sie über die Reiter der Kopfleiste ragen würde.",
         "targetAbi": "12.4.0.0",

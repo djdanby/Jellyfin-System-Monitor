@@ -329,16 +329,16 @@
                         check('AdminsOnly', c.AdminsOnly);
                         check('HideHardwareForUsers', c.HideHardwareForUsers !== false);
                         check('ShowCpu', c.ShowCpu);
-                        check('ShowRam', c.ShowRam === true);
+                        check('ShowRam', c.ShowRam !== false);
                         check('ShowGpu', c.ShowGpu !== false);
                         check('ShowJellyfinProcess', c.ShowJellyfinProcess);
                         check('EnablePopup', c.EnablePopup);
                         check('AutoCompact', c.AutoCompact !== false);
                         val('Position', c.Position || 'right');
-                        val('Style', c.Style || 'bars');
+                        val('Style', c.Style || 'icon');
                         if (c.MiniShowValues === false && (c.Style === 'mini-h' || c.Style === 'mini-v')) { val('Style', c.Style + '-only'); }
                         val('RamDisplay', c.RamDisplay || 'both');
-                        check('ShowDisk', c.ShowDisk === true);
+                        check('ShowDisk', c.ShowDisk !== false);
                         check('DiskOnlyInMenu', c.DiskOnlyInMenu);
                         val('DiskDisplay', c.DiskDisplay || 'both');
                         cfgDrives = c.DiskDrives || [];

@@ -21,7 +21,7 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool ShowCpu { get; set; } = true;
 
     /// <summary>Gets or sets a value indicating whether die RAM-Auslastung angezeigt wird.</summary>
-    public bool ShowRam { get; set; } = true;
+    public bool ShowRam { get; set; }
 
     /// <summary>Gets or sets a value indicating whether die GPU-Auslastung angezeigt wird (falls messbar).</summary>
     public bool ShowGpu { get; set; } = true;
@@ -67,7 +67,7 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool EnablePopup { get; set; } = true;
 
     /// <summary>Gets or sets a value indicating whether die Festplattenbelegung angezeigt wird.</summary>
-    public bool ShowDisk { get; set; } = true;
+    public bool ShowDisk { get; set; }
 
     /// <summary>Gets or sets how disks are shown: "both" (belegt + frei), "used" (belegt) or "free" (frei).</summary>
     public string DiskDisplay { get; set; } = "both";

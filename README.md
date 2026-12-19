@@ -11,7 +11,7 @@
 **Live CPU, RAM, GPU and disk usage of your server – right in the Jellyfin header.**
 **CPU-, RAM-, GPU-Auslastung und Festplattenbelegung des Servers live – direkt in der Jellyfin-Kopfleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.0.0.0** · 10 languages / Sprachen
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.0.0.1** · 10 languages / Sprachen
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -81,7 +81,7 @@ Shows the server's **CPU, RAM and GPU load and the usage of every drive (C:, D: 
 ### Manual
 
 1. Download the ZIP from [Releases](https://github.com/djdanby/Jellyfin-System-Monitor/releases).
-2. Extract it into a folder `Jellyfin System Monitor_1.0.0.0` inside the Jellyfin plugin folder (e.g. `C:\Jellyfin\Server\Data\plugins` or `/var/lib/jellyfin/plugins`).
+2. Extract it into a folder `Jellyfin System Monitor_1.0.0.1` inside the Jellyfin plugin folder (e.g. `C:\Jellyfin\Server\Data\plugins` or `/var/lib/jellyfin/plugins`).
 3. Restart Jellyfin and reload the page in your browser.
 
 ## Settings
@@ -94,10 +94,10 @@ Dashboard → Plugins → **System Monitor** (also in the dashboard menu). Live 
 | Show the display | on |
 | Visible to administrators only | on |
 | No hardware details for regular users | on |
-| Show CPU / RAM / GPU | on / on / on |
+| Show CPU / RAM / GPU | on / off / on |
 | Jellyfin's own usage (JLF) | off |
 | Click opens history | on |
-| Show disks | on, used + free, all drives |
+| Show disks | off (used + free, all drives when switched on) |
 | Disks only in the drop-down menu | off |
 | Who sees the disks | administrators (plus chosen users) |
 | Position | top right (next to the search) |
@@ -149,8 +149,8 @@ Dashboard → Plugins → **System Monitor** (also in the dashboard menu). Live 
 
 **Lokales Repository (ohne GitHub):** Das Plugin stellt seinen Katalog-Eintrag auch selbst vom eigenen Server bereit: `http://DEIN-SERVER:8096/SystemMonitor/Repository/manifest.json` als Repository eintragen – dann stehen Entwickler und Repository auf der Plugin-Seite, auch ohne Internet.
 
-**Manuell:** ZIP aus den [Releases](https://github.com/djdanby/Jellyfin-System-Monitor/releases) in einen Ordner `Jellyfin System Monitor_1.0.0.0` im Jellyfin-Plugin-Ordner entpacken, Jellyfin neu starten und die Seite neu laden.
+**Manuell:** ZIP aus den [Releases](https://github.com/djdanby/Jellyfin-System-Monitor/releases) in einen Ordner `Jellyfin System Monitor_1.0.0.1` im Jellyfin-Plugin-Ordner entpacken, Jellyfin neu starten und die Seite neu laden.
 
 ### Einstellungen
 
-Dashboard → Plugins → **System Monitor**. Oben laufen die Werte live mit, unten gibt es eine **(?) Hilfe & Übersicht**. Änderungen wirken sofort, ohne Neustart. Die Standardwerte stehen in der Tabelle oben.
+Dashboard → Plugins → **System Monitor**. Oben laufen die Werte live mit, unten gibt es eine **(?) Hilfe & Übersicht**. Änderungen wirken sofort, ohne Neustart. Die Standardwerte stehen in der Tabelle oben: Nach der Installation sind nur CPU und GPU an, RAM, JLF und Festplatten schaltest du bei Bedarf dazu.

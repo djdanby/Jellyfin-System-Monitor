@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-System-Monitor/main/logo.png",
     "versions": [
       {
+        "version": "1.0.0.1",
+        "changelog": "After the first install only CPU and GPU are shown – RAM, JLF and disks can be switched on when needed, so the header is not crowded. / Nach der Erstinstallation sind nur CPU und GPU an – RAM, JLF und Festplatten werden bei Bedarf dazugeschaltet.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/djdanby/Jellyfin-System-Monitor/releases/download/v1.0.0.1/jellyfin-system-monitor_1.0.0.1.zip",
+        "checksum": "328fe819582ef962a0c5b2d507959c34",
+        "timestamp": "2026-12-19T21:20:00Z"
+      },
+      {
         "version": "1.0.0.0",
         "changelog": "First release: CPU, RAM, GPU, JLF and disks (one icon per drive) live in the header and in the video player; 7 styles incl. gauge icon; per-user settings; 10 languages. / Erste Version: CPU, RAM, GPU, JLF und Festplatten (je Laufwerk) live in der Kopfleiste und im Video-Player; 7 Darstellungen inkl. Tacho-Symbol; Benutzer-Einstellungen; 10 Sprachen.",
         "targetAbi": "12.4.0.0",

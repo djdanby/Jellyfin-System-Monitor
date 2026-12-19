@@ -1,7 +1,7 @@
 @echo off
 REM Baut das Plugin mit dem .NET 10 SDK gegen die installierte Jellyfin-Version.
 REM Vorher die DLLs aus C:\Jellyfin\Server nach refs kopieren (passiert automatisch, wenn vorhanden).
-REM Ergebnis: Ordner "Jellyfin System Monitor_1.0.0.0" mit DLL, meta.json und logo.png
+REM Ergebnis: Ordner "Jellyfin System Monitor_1.0.0.1" mit DLL, meta.json und logo.png
 cd /d "%~dp0"
 if exist "C:\Jellyfin\Server\MediaBrowser.Controller.dll" (
   if not exist refs mkdir refs
@@ -9,7 +9,7 @@ if exist "C:\Jellyfin\Server\MediaBrowser.Controller.dll" (
 )
 dotnet publish Jellyfin.Plugin.SystemMonitor -c Release -o out > build.log 2>&1
 if errorlevel 1 ( type build.log & echo BUILD FEHLGESCHLAGEN & pause & exit /b 1 )
-set OUT=Jellyfin System Monitor_1.0.0.0
+set OUT=Jellyfin System Monitor_1.0.0.1
 if exist "%OUT%" rmdir /s /q "%OUT%"
 mkdir "%OUT%"
 copy out\Jellyfin.Plugin.SystemMonitor.dll "%OUT%\" >nul

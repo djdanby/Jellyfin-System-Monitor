@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>Jellyfin System Monitor</title>
+</head>
+<body>
+    <div id="SystemMonitorConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+        <style>
+            #SystemMonitorConfigPage .sm-live { display: flex; flex-wrap: wrap; gap: 1em; margin: 1em 0 1.5em; }
+            #SystemMonitorConfigPage .sm-card { flex: 1 1 0; min-width: 10em; padding: .9em 1.1em; border-radius: 8px; background: rgba(128,128,128,.12); border: 1px solid rgba(128,128,128,.25); }
+            #SystemMonitorConfigPage .sm-card .sm-k { opacity: .7; font-size: .9em; }
+            #SystemMonitorConfigPage .sm-card .sm-v { font-size: 1.7em; font-weight: 600; font-variant-numeric: tabular-nums; margin: .15em 0 .35em; }
+            #SystemMonitorConfigPage .sm-bar { height: .45em; border-radius: .3em; background: rgba(128,128,128,.25); overflow: hidden; }
+            #SystemMonitorConfigPage .sm-fill { height: 100%; width: 0; transition: width .6s ease, background-color .6s ease; background: #4caf50; }
+            #SystemMonitorConfigPage .sm-sub { opacity: .65; font-size: .85em; margin-top: .35em; font-variant-numeric: tabular-nums; }
+            #SystemMonitorConfigPage details { margin-top: 2em; }
+            #SystemMonitorConfigPage summary { cursor: pointer; font-weight: bold; font-size: 1.05em; }
+            #SystemMonitorConfigPage .sm-help p, #SystemMonitorConfigPage .sm-help li { line-height: 1.5; }
+            #SystemMonitorConfigPage .sm-row { display: flex; gap: 1.5em; flex-wrap: wrap; }
+            #SystemMonitorConfigPage .sm-row > .inputContainer, #SystemMonitorConfigPage .sm-row > .selectContainer { flex: 1 1 14em; }
+            #SystemMonitorConfigPage h3.sm-h { margin: 1.8em 0 .6em; }
+            #SystemMonitorConfigPage .sm-list { display: flex; flex-wrap: wrap; gap: .3em 1.6em; margin: .4em 0 1em; }
+            #SystemMonitorConfigPage .sm-list label { display: flex; align-items: center; gap: .5em; cursor: pointer; min-width: 14em; }
+            #SystemMonitorConfigPage .sm-list input { width: 1.15em; height: 1.15em; accent-color: #00a4dc; }
+            #SystemMonitorConfigPage .sm-dk { display: grid; grid-template-columns: 3em 1fr 11em; gap: .6em; align-items: center; margin: .25em 0; font-variant-numeric: tabular-nums; }
+            #SystemMonitorConfigPage .sm-dk .sm-bar { height: .55em; }
+        </style>
+        <div data-role="content">
+            <div class="content-primary">
+                <div style="display:flex;align-items:center;gap:.6em;flex-wrap:wrap;">
+                    <h2 class="sectionTitle" style="margin:0;">Jellyfin System Monitor</h2>
+                    <span id="SmVersion" style="opacity:.6;font-size:.9em;"></span>
+                    <span style="opacity:.6;font-size:.9em;">· RostigerSpieler · <a href="https://github.com/djdanby/Jellyfin-System-Monitor" target="_blank" rel="noopener" style="color:inherit;">GitHub</a></span>
+                </div>
+                <p style="opacity:.85;margin-top:.4em;" data-i18n="intro"></p>
+
+                <div class="selectContainer" style="max-width:24em;">
+                    <label class="selectLabel" for="Language" data-i18n="l_lang"></label>
+                    <select is="emby-select" id="Language" class="emby-select-withcolor emby-select"></select>
+                    <div class="fieldDescription" data-i18n="lang_d"></div>
+                </div>
+
+                <div class="sm-live">
+                    <div class="sm-card">
+                        <div class="sm-k" data-i18n="card_cpu"></div>
+                        <div class="sm-v" id="SmCpu">–</div>
+                        <div class="sm-bar"><div class="sm-fill" id="SmCpuBar"></div></div>
+                        <div class="sm-sub" id="SmCpuSub">&nbsp;</div>
+                    </div>
+                    <div class="sm-card">
+                        <div class="sm-k" data-i18n="card_ram"></div>
+                        <div class="sm-v" id="SmRam">–</div>
+                        <div class="sm-bar"><div class="sm-fill" id="SmRamBar"></div></div>
+                        <div class="sm-sub" id="SmRamSub">&nbsp;</div>
+                    </div>
+                    <div class="sm-card">
+                        <div class="sm-k"><span data-i18n="card_gpu"></span> <span id="SmGpuName" style="opacity:.8"></span></div>
+                        <div class="sm-v" id="SmGpu">–</div>
+                        <div class="sm-bar"><div class="sm-fill" id="SmGpuBar"></div></div>
+                        <div class="sm-sub" id="SmGpuSub">&nbsp;</div>
+                    </div>
+                    <div class="sm-card">
+                        <div class="sm-k" data-i18n="card_proc"></div>
+                        <div class="sm-v" id="SmProc">–</div>
+                        <div class="sm-sub" id="SmProcSub">&nbsp;</div>
+                    </div>
+                </div>
+                <div class="sm-card" id="SmDiskCard" style="display:none;margin:-.5em 0 1.5em;">
+                    <div class="sm-k" data-i18n="d_head"></div>
+                    <div id="SmDisks"></div>
+                </div>
+
+                <form id="SystemMonitorConfigForm">
+                    <h3 class="sm-h" data-i18n="h_display"></h3>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="Enabled" type="checkbox" is="emby-checkbox" /><span data-i18n="o_enabled"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_enabled_d"></div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="AdminsOnly" type="checkbox" is="emby-checkbox" /><span data-i18n="o_admins"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_admins_d"></div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="HideHardwareForUsers" type="checkbox" is="emby-checkbox" /><span data-i18n="o_hidehw"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_hidehw_d"></div>
+                    </div>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label"><input id="ShowCpu" type="checkbox" is="emby-checkbox" /><span data-i18n="o_cpu"></span></label>
+                    </div>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label"><input id="ShowRam" type="checkbox" is="emby-checkbox" /><span data-i18n="o_ram"></span></label>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="ShowGpu" type="checkbox" is="emby-checkbox" /><span data-i18n="o_gpu"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_gpu_d"></div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="ShowJellyfinProcess" type="checkbox" is="emby-checkbox" /><span data-i18n="o_proc"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_proc_d"></div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="EnablePopup" type="checkbox" is="emby-checkbox" /><span data-i18n="o_popup"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_popup_d"></div>
+                    </div>
+
+                    <div class="sm-row">
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="Position" data-i18n="l_position"></label>
+                            <select is="emby-select" id="Position" class="emby-select-withcolor emby-select">
+                                <option value="right" data-i18n="pos_right"></option>
+                                <option value="left" data-i18n="pos_left"></option>
+                            </select>
+                        </div>
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="Style" data-i18n="l_style"></label>
+                            <select is="emby-select" id="Style" class="emby-select-withcolor emby-select">
+                                <option value="bars" data-i18n="st_bars"></option>
+                                <option value="text" data-i18n="st_text"></option>
+                                <option value="mini-h" data-i18n="st_mini_h"></option>
+                                <option value="mini-v" data-i18n="st_mini_v"></option>
+                                <option value="mini-h-only" data-i18n="st_mini_h_only"></option>
+                                <option value="mini-v-only" data-i18n="st_mini_v_only"></option>
+                                <option value="icon" data-i18n="st_icon"></option>
+                            </select>
+                        </div>
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="RamDisplay" data-i18n="l_ramdisp"></label>
+                            <select is="emby-select" id="RamDisplay" class="emby-select-withcolor emby-select">
+                                <option value="both" data-i18n="rd_both"></option>
+                                <option value="percent" data-i18n="rd_percent"></option>
+                                <option value="gb" data-i18n="rd_gb"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="AutoCompact" type="checkbox" is="emby-checkbox" /><span data-i18n="o_auto"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_auto_d"></div>
+                    </div>
+
+                    <h3 class="sm-h" data-i18n="h_disk"></h3>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="ShowDisk" type="checkbox" is="emby-checkbox" /><span data-i18n="o_disk"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_disk_d"></div>
+                    </div>
+                    <div class="sm-row">
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="DiskDisplay" data-i18n="l_diskdisp"></label>
+                            <select is="emby-select" id="DiskDisplay" class="emby-select-withcolor emby-select">
+                                <option value="both" data-i18n="dd_both"></option>
+                                <option value="used" data-i18n="dd_used"></option>
+                                <option value="free" data-i18n="dd_free"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="DiskOnlyInMenu" type="checkbox" is="emby-checkbox" /><span data-i18n="o_diskmenu"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_diskmenu_d"></div>
+                    </div>
+                    <div style="font-weight:600;margin-top:1em;" data-i18n="l_drives"></div>
+                    <div class="fieldDescription" data-i18n="l_drives_d"></div>
+                    <div class="sm-list" id="SmDriveList"></div>
+                    <div style="font-weight:600;margin-top:1em;" data-i18n="l_diskusers"></div>
+                    <div class="fieldDescription" data-i18n="l_diskusers_d"></div>
+                    <div class="sm-list" id="SmUserList"></div>
+
+                    <h3 class="sm-h" data-i18n="h_refresh"></h3>
+                    <div class="sm-row">
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="RefreshSeconds" data-i18n="l_refresh"></label>
+                            <input id="RefreshSeconds" type="number" is="emby-input" min="1" max="10" step="1" />
+                            <div class="fieldDescription" data-i18n="l_refresh_d"></div>
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="WarnPercent" data-i18n="l_warn"></label>
+                            <input id="WarnPercent" type="number" is="emby-input" min="1" max="100" step="1" />
+                            <div class="fieldDescription" data-i18n="l_warn_d"></div>
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="CritPercent" data-i18n="l_crit"></label>
+                            <input id="CritPercent" type="number" is="emby-input" min="1" max="100" step="1" />
+                            <div class="fieldDescription" data-i18n="l_crit_d"></div>
+                        </div>
+                    </div>
+
+                    <h3 class="sm-h" data-i18n="h_users"></h3>
+                    <p class="fieldDescription" data-i18n="users_d"></p>
+
+                    <div style="margin-top:1.5em;">
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span data-i18n="save"></span></button>
+                    </div>
+                    <div class="fieldDescription" style="margin-top:.6em;" data-i18n="save_d"></div>
+                </form>
+
+                <details class="sm-help">
+                    <summary data-i18n="help_sum"></summary>
+                    <div id="SmHelp"></div>
+                </details>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            (function () {
+                var pluginId = 'cd0e9f7a-5d97-49b1-bb2e-77a71899f36f';
+                var page = document.querySelector('#SystemMonitorConfigPage');
+                var liveTimer = null;
+                var warn = 70, crit = 90;
+                var I18N = null, lang = 'de', version = '';
+                var cfgDrives = [], cfgUsers = [], drivesShown = false;
+                function size(b) { return b >= 1099511627776 ? fmt(b / 1099511627776, 2) + ' TB' : fmt(b / 1073741824, b >= 107374182400 ? 0 : 1) + ' GB'; }
+                function esc(t) { var e = document.createElement('span'); e.textContent = t; return e.innerHTML; }
+                function drawDrives(all) {
+                    var box = page.querySelector('#SmDriveList');
+                    if (!all) { return; }
+                    if (!all.length) { box.textContent = T('d_none'); drivesShown = true; return; }
+                    box.innerHTML = all.map(function (d) {
+                        return '<label><input type="checkbox" data-drive="' + esc(d.id) + '"' + (cfgDrives.indexOf(d.id) >= 0 ? ' checked' : '') + '>'
+                            + '<span><b>' + esc(d.id) + '</b> <span style="opacity:.6">(' + size(d.total) + ')</span></span></label>';
+                    }).join('');
+                    drivesShown = true;
+                }
+                function drawUsers() {
+                    var box = page.querySelector('#SmUserList');
+                    ApiClient.getUsers().then(function (users) {
+                        var norm = function (x) { return (x || '').replace(/-/g, '').toLowerCase(); };
+                        var mine = cfgUsers.map(norm);
+                        box.innerHTML = (users || []).map(function (u) {
+                            var admin = u.Policy && u.Policy.IsAdministrator;
+                            return '<label' + (admin ? ' style="opacity:.6" title="' + esc(T('d_admin_always')) + '"' : '') + '><input type="checkbox" data-user="' + esc(norm(u.Id)) + '"'
+                                + (admin || mine.indexOf(norm(u.Id)) >= 0 ? ' checked' : '') + (admin ? ' disabled' : '') + '><span>' + esc(u.Name)
+                                + (admin ? ' <span style="opacity:.7">(' + esc(T('d_admin')) + ')</span>' : '') + '</span></label>';
+                        }).join('');
+                    }).catch(function () { });
+                }
+
+                function T(k, vars) {
+                    var t = I18N && ((I18N.t[lang] && I18N.t[lang][k]) || (I18N.t.de && I18N.t.de[k])) || k;
+                    if (vars) { Object.keys(vars).forEach(function (n) { t = t.split('{' + n + '}').join(vars[n]); }); }
+                    return t;
+                }
+                function resolve(setting) {
+                    var l = (setting || 'auto').toLowerCase();
+                    if (l === 'auto') { l = (document.documentElement.getAttribute('lang') || navigator.language || 'de').toLowerCase(); }
+                    l = l.split('-')[0];
+                    return I18N && I18N.t[l] ? l : 'en';
+                }
+                function applyTexts() {
+                    page.querySelectorAll('[data-i18n]').forEach(function (e) { e.textContent = T(e.getAttribute('data-i18n')); });
+                    page.querySelector('#SmHelp').innerHTML = T('help_html');
+                    page.querySelector('#SmVersion').textContent = version ? T('version') + ' ' + version : '';
+                    var sel = page.querySelector('#Language');
+                    var cur = sel.value || 'auto';
+                    sel.innerHTML = '';
+                    var auto = document.createElement('option'); auto.value = 'auto'; auto.textContent = T('lang_auto'); sel.appendChild(auto);
+                    (I18N ? I18N.order : ['de']).forEach(function (code) {
+                        var o = document.createElement('option'); o.value = code; o.textContent = I18N.t[code].name; sel.appendChild(o);
+                    });
+                    sel.value = cur;
+                }
+
+                function fmt(n, d) { return Number(n).toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+                function gb(b) { return fmt(b / 1073741824, 1); }
+                function grad() {
+                    return 'linear-gradient(to right,#4caf50 0%,#4caf50 ' + Math.max(0, warn - 15) + '%,#ffb300 ' + warn + '%,#ff7043 ' + Math.round((warn + crit) / 2 + 2) + '%,#f44336 ' + crit + '%,#f44336 100%)';
+                }
+                function col(p) { return p >= crit ? '#f44336' : (p >= warn ? '#ffb300' : '#4caf50'); }
+                function setBar(id, p) {
+                    var e = page.querySelector(id);
+                    e.style.width = Math.max(0, Math.min(100, p)) + '%';
+                    e.style.backgroundColor = col(p);
+                }
+
+                function live() {
+                    if (!document.body.contains(page)) { liveTimer = null; return; }
+                    ApiClient.ajax({ type: 'GET', url: ApiClient.getUrl('SystemMonitor/Stats'), dataType: 'json' }).then(function (d) {
+                        var s = d && d.now;
+                        if (s) {
+                            var rp = s.ramTotal > 0 ? s.ramUsed * 100 / s.ramTotal : (s.ramP || 0);
+                            page.querySelector('#SmCpu').textContent = fmt(s.cpu, 0) + ' %';
+                            page.querySelector('#SmCpuSub').textContent = d.cores ? d.cores + ' ' + T('threads') : '\u00a0';
+                            setBar('#SmCpuBar', s.cpu);
+                            page.querySelector('#SmRam').textContent = fmt(rp, 0) + ' %';
+                            page.querySelector('#SmRamSub').textContent = s.ramTotal > 0 ? T('of_used', { a: gb(s.ramUsed), b: gb(s.ramTotal) }) : '\u00a0';
+                            setBar('#SmRamBar', rp);
+                            if (typeof s.gpu === 'number' && s.gpu >= 0) {
+                                page.querySelector('#SmGpu').textContent = fmt(s.gpu, 0) + ' %';
+                                page.querySelector('#SmGpuSub').textContent = T('r_video') + ': ' + fmt(s.gpuVideo, 0) + ' %' + (s.gpuMem > 0 ? ' · ' + gb(s.gpuMem) + ' GB ' + T('gpu_mem') : '');
+                                page.querySelector('#SmGpuName').textContent = d.gpuName ? '– ' + d.gpuName : '';
+                                setBar('#SmGpuBar', s.gpu);
+                            } else {
+                                page.querySelector('#SmGpu').textContent = '–';
+                                page.querySelector('#SmGpuSub').textContent = T('no_gpu');
+                            }
+                            var dk = d.disks || [];
+                            page.querySelector('#SmDiskCard').style.display = dk.length ? '' : 'none';
+                            page.querySelector('#SmDisks').innerHTML = dk.map(function (x) {
+                                return '<div class="sm-dk"><span><b>' + esc(x.name) + '</b></span>'
+                                    + '<div class="sm-bar" style="position:relative"><div class="sm-fill" style="width:' + Math.max(0, Math.min(100, x.p)) + '%;background-image:' + grad() + ';background-size:' + (10000 / Math.max(1, x.p)) + '% 100%;background-repeat:no-repeat"></div></div>'
+                                    + '<span><b style="color:' + col(x.p) + '">' + fmt(x.p, 0) + ' %</b> · ' + (x.total > 0 ? size(x.total - x.used) + ' ' + T('d_free') : '') + '</span></div>';
+                            }).join('');
+                            if (!drivesShown) { drawDrives(d.allDisks); }
+                            page.querySelector('#SmProc').textContent = fmt(s.procCpu, 1) + ' %';
+                            page.querySelector('#SmProcSub').textContent = s.procRam > 0 ? gb(s.procRam) + ' ' + T('gb_ram') : '\u00a0';
+                        } else if (d && !d.enabled) {
+                            page.querySelector('#SmCpuSub').textContent = T('disabled');
+                        }
+                    }).catch(function () { });
+                    liveTimer = setTimeout(live, 2000);
+                }
+
+                function check(id, v) { page.querySelector('#' + id).checked = !!v; }
+                function val(id, v) { page.querySelector('#' + id).value = v; }
+                function num(id, def, min, max) {
+                    var n = parseInt(page.querySelector('#' + id).value, 10);
+                    return isNaN(n) ? def : Math.min(max, Math.max(min, n));
+                }
+
+                function load() {
+                    Dashboard.showLoadingMsg();
+                    var i18nReq = I18N ? Promise.resolve(I18N) : fetch(ApiClient.getUrl('SystemMonitor/I18n')).then(function (r) { return r.json(); });
+                    Promise.all([i18nReq, ApiClient.getPluginConfiguration(pluginId)]).then(function (res) {
+                        I18N = res[0];
+                        var c = res[1];
+                        lang = resolve(c.Language);
+                        page.querySelector('#Language').value = c.Language || 'auto';
+                        applyTexts();
+                        page.querySelector('#Language').value = c.Language || 'auto';
+                        check('Enabled', c.Enabled);
+                        check('AdminsOnly', c.AdminsOnly);
+                        check('HideHardwareForUsers', c.HideHardwareForUsers !== false);
+                        check('ShowCpu', c.ShowCpu);
+                        check('ShowRam', c.ShowRam);
+                        check('ShowGpu', c.ShowGpu !== false);
+                        check('ShowJellyfinProcess', c.ShowJellyfinProcess);
+                        check('EnablePopup', c.EnablePopup);
+                        check('AutoCompact', c.AutoCompact !== false);
+                        val('Position', c.Position || 'right');
+                        val('Style', c.Style || 'bars');
+                        if (c.MiniShowValues === false && (c.Style === 'mini-h' || c.Style === 'mini-v')) { val('Style', c.Style + '-only'); }
+                        val('RamDisplay', c.RamDisplay || 'both');
+                        check('ShowDisk', c.ShowDisk !== false);
+                        check('DiskOnlyInMenu', c.DiskOnlyInMenu);
+                        val('DiskDisplay', c.DiskDisplay || 'both');
+                        cfgDrives = c.DiskDrives || [];
+                        cfgUsers = c.DiskUsers || [];
+                        drivesShown = false;
+                        drawUsers();
+                        val('RefreshSeconds', c.RefreshSeconds || 2);
+                        val('WarnPercent', c.WarnPercent || 70);
+                        val('CritPercent', c.CritPercent || 90);
+                        warn = c.WarnPercent || 70; crit = c.CritPercent || 90;
+                        Dashboard.hideLoadingMsg();
+                    }).catch(function () { Dashboard.hideLoadingMsg(); });
+                    ApiClient.getInstalledPlugins().then(function (list) {
+                        var me = (list || []).filter(function (p) { return p.Id && p.Id.replace(/-/g, '') === pluginId.replace(/-/g, ''); })[0];
+                        if (me) { version = me.Version; page.querySelector('#SmVersion').textContent = I18N ? T('version') + ' ' + version : ''; }
+                    }).catch(function () { });
+                    if (!liveTimer) { live(); }
+                }
+
+                page.addEventListener('pageshow', load);
+                page.addEventListener('pagehide', function () {
+                    if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
+                });
+
+                page.querySelector('#Language').addEventListener('change', function () {
+                    lang = resolve(this.value);
+                    applyTexts();
+                });
+
+                page.querySelector('#SystemMonitorConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+                        c.Language = page.querySelector('#Language').value || 'auto';
+                        c.Enabled = page.querySelector('#Enabled').checked;
+                        c.AdminsOnly = page.querySelector('#AdminsOnly').checked;
+                        c.HideHardwareForUsers = page.querySelector('#HideHardwareForUsers').checked;
+                        c.ShowCpu = page.querySelector('#ShowCpu').checked;
+                        c.ShowRam = page.querySelector('#ShowRam').checked;
+                        c.ShowGpu = page.querySelector('#ShowGpu').checked;
+                        c.ShowJellyfinProcess = page.querySelector('#ShowJellyfinProcess').checked;
+                        c.EnablePopup = page.querySelector('#EnablePopup').checked;
+                        c.AutoCompact = page.querySelector('#AutoCompact').checked;
+                        c.MiniShowValues = true;
+                        c.Position = page.querySelector('#Position').value;
+                        c.Style = page.querySelector('#Style').value;
+                        c.RamDisplay = page.querySelector('#RamDisplay').value;
+                        c.ShowDisk = page.querySelector('#ShowDisk').checked;
+                        c.DiskOnlyInMenu = page.querySelector('#DiskOnlyInMenu').checked;
+                        c.DiskDisplay = page.querySelector('#DiskDisplay').value;
+                        if (drivesShown) {
+                            c.DiskDrives = Array.prototype.map.call(page.querySelectorAll('#SmDriveList input:checked'), function (e) { return e.getAttribute('data-drive'); });
+                            cfgDrives = c.DiskDrives;
+                        }
+                        c.DiskUsers = Array.prototype.map.call(page.querySelectorAll('#SmUserList input:checked:not([disabled])'), function (e) { return e.getAttribute('data-user'); });
+                        cfgUsers = c.DiskUsers;
+                        c.RefreshSeconds = num('RefreshSeconds', 2, 1, 10);
+                        c.WarnPercent = num('WarnPercent', 70, 1, 100);
+                        c.CritPercent = num('CritPercent', 90, 1, 100);
+                        if (c.CritPercent < c.WarnPercent) { c.CritPercent = c.WarnPercent; }
+                        warn = c.WarnPercent; crit = c.CritPercent;
+                        return ApiClient.updatePluginConfiguration(pluginId, c);
+                    }).then(function (r) {
+                        Dashboard.processPluginConfigurationUpdateResult(r);
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

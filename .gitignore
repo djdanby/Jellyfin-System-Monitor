@@ -1,0 +1,7 @@
+bin/
+obj/
+out/
+refs/
+rel/
+*.log
+*.zip

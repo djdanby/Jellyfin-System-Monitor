@@ -77,13 +77,6 @@ Shows the server's **CPU, RAM and GPU load and the usage of every drive (C:, D: 
    ```
 3. Install **Jellyfin System Monitor** from the catalog and restart Jellyfin.
 
-### Local repository (without GitHub)
-
-The plugin also provides its own catalog entry from your server. Add it as repository:
-```
-http://YOUR-SERVER:8096/SystemMonitor/Repository/manifest.json
-```
-Developer and repository are then shown on the plugin page even without internet access.
 
 ### Manual
 
@@ -114,9 +107,6 @@ Dashboard → Plugins → **System Monitor** (also in the dashboard menu). Live 
 | Refresh every … seconds | 2 (1–10) |
 | Yellow from / Red from | 70 % / 90 % |
 
-## Building
-
-.NET 10 SDK, then run `build.bat`. It builds against the DLLs of the installed Jellyfin version (`C:\Jellyfin\Server`).
 
 ## Technical
 
@@ -131,9 +121,6 @@ Dashboard → Plugins → **System Monitor** (also in the dashboard menu). Live 
 
 **Jellyfin System Monitor** zeigt die **CPU-, RAM- und GPU-Auslastung und die Festplattenbelegung des Servers live in der Kopfleiste** von Jellyfin – auf der Startseite direkt neben der Suche.
 
-**Entwickler:** RostigerSpieler · **Für Jellyfin:** 12.4 · **Version:** 1.0.0.0 · **Sprachen:** 10
-
-Die Vorschaubilder stehen oben im englischen Teil.
 
 ### Funktionen
 

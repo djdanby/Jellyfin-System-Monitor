@@ -10,10 +10,10 @@
     "versions": [
       {
         "version": "1.0.0.1",
-        "changelog": "After the first install only CPU and GPU are shown – RAM, JLF and disks can be switched on when needed, so the header is not crowded. / Nach der Erstinstallation sind nur CPU und GPU an – RAM, JLF und Festplatten werden bei Bedarf dazugeschaltet.",
+        "changelog": "After the first install only CPU and GPU are shown – RAM, JLF and disks can be switched on when needed. The display now also shrinks when it would cover the header tabs (Home, Favorites …). / Nach der Erstinstallation sind nur CPU und GPU an – RAM, JLF und Festplatten bei Bedarf dazuschalten. Die Anzeige verkleinert sich jetzt auch, wenn sie über die Reiter der Kopfleiste ragen würde.",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://github.com/djdanby/Jellyfin-System-Monitor/releases/download/v1.0.0.1/jellyfin-system-monitor_1.0.0.1.zip",
-        "checksum": "328fe819582ef962a0c5b2d507959c34",
+        "checksum": "241533dfd397016ffab6893a9c6ffcef",
         "timestamp": "2026-12-19T21:20:00Z"
       },
       {

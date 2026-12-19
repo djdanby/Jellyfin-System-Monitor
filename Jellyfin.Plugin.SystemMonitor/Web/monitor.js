@@ -304,6 +304,18 @@
         var prev = w.previousElementSibling, next = w.nextElementSibling;
         if (prev && prev.getBoundingClientRect().right > r.left + 1 && prev.getBoundingClientRect().width > 0) { return false; }
         if (next && next.getBoundingClientRect().left < r.right - 1 && next.getBoundingClientRect().width > 0) { return false; }
+        // Auch nicht über andere Teile der Kopfleiste legen (z. B. die Reiter „Startseite, Favoriten …“ in der Mitte)
+        var hdr = w.closest('.skinHeader, header, .osdHeader');
+        if (hdr) {
+            var cands = hdr.querySelectorAll('.headerTabs, .sectionTabs, .emby-tabs, .headerLeft, .pageTitle, button, a, h1, h2, h3, input');
+            for (var i = 0; i < cands.length; i++) {
+                var e = cands[i];
+                if (w.contains(e) || e.contains(w)) { continue; }
+                var o = e.getBoundingClientRect();
+                if (o.width < 2 || o.height < 2) { continue; }
+                if (o.left < r.right - 2 && o.right > r.left + 2 && o.top < r.bottom - 2 && o.bottom > r.top + 2) { return false; }
+            }
+        }
         return true;
     }
 

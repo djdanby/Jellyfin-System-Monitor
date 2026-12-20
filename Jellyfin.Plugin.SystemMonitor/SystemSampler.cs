@@ -21,7 +21,9 @@ namespace Jellyfin.Plugin.SystemMonitor;
 /// <param name="Gpu">GPU-Auslastung in Prozent, -1 wenn keine GPU messbar ist.</param>
 /// <param name="GpuVideo">Auslastung der Video-Engine (Transcoding) in Prozent.</param>
 /// <param name="GpuMem">Belegter Grafikspeicher in Bytes.</param>
-public record Sample(long Time, double Cpu, long RamUsed, long RamTotal, double ProcCpu, long ProcRam, double Gpu, double GpuVideo, long GpuMem);
+/// <param name="NetDown">Download aller Netzwerkkarten in Bytes pro Sekunde.</param>
+/// <param name="NetUp">Upload aller Netzwerkkarten in Bytes pro Sekunde.</param>
+public record Sample(long Time, double Cpu, long RamUsed, long RamTotal, double ProcCpu, long ProcRam, double Gpu, double GpuVideo, long GpuMem, long NetDown = 0, long NetUp = 0);
 
 /// <summary>
 /// Misst CPU und RAM jede Sekunde – aber nur, solange jemand zuschaut.
@@ -41,6 +43,9 @@ public static class SystemSampler
     private static bool _hasPrevCpu;
     private static TimeSpan _prevProcCpu;
     private static DateTime _prevProcTime;
+    private static long _prevNetRx = -1;
+    private static long _prevNetTx = -1;
+    private static DateTime _prevNetTime;
 
     /// <summary>Gets the number of logical processors.</summary>
     public static int Cores => Environment.ProcessorCount;
@@ -76,6 +81,7 @@ public static class SystemSampler
             {
                 _hasPrevCpu = false;
                 _prevProcTime = DateTime.MinValue;
+                _prevNetRx = -1;
                 Tick(null); // Grundwert sofort, damit der erste Aufruf schon Zahlen hat
                 _timer = new Timer(Tick, null, TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(1));
             }
@@ -104,6 +110,7 @@ public static class SystemSampler
             var (used, total) = ReadRam();
             var (procCpu, procRam) = ReadProcess();
             var gpu = ShowGpuWanted() ? GpuReader.Read() : null;
+            var (netDown, netUp) = ReadNetwork();
             if (cpu is null)
             {
                 return; // erster Durchlauf: noch kein Vergleichswert
@@ -118,7 +125,9 @@ public static class SystemSampler
                 procRam,
                 gpu is null ? -1 : Math.Round(gpu.Usage, 1),
                 gpu is null ? 0 : Math.Round(gpu.Video, 1),
-                gpu?.MemUsed ?? 0);
+                gpu?.MemUsed ?? 0,
+                netDown,
+                netUp);
 
             lock (Lock)
             {
@@ -132,6 +141,57 @@ public static class SystemSampler
         catch (Exception)
         {
             // Messfehler nie nach außen geben – dann fehlt eben ein Wert.
+        }
+    }
+
+    // ---------------- Netzwerk ----------------
+    // Summe aller aktiven Netzwerkkarten (ohne Loopback und Tunnel), als Bytes pro Sekunde.
+    private static (long Down, long Up) ReadNetwork()
+    {
+        try
+        {
+            long rx = 0, tx = 0;
+            foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up
+                    || ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback
+                    || ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Tunnel)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    var st = ni.GetIPStatistics();
+                    rx += st.BytesReceived;
+                    tx += st.BytesSent;
+                }
+                catch (Exception)
+                {
+                    // Karte nicht lesbar – überspringen
+                }
+            }
+
+            var now = DateTime.UtcNow;
+            long down = 0, up = 0;
+            if (_prevNetRx >= 0)
+            {
+                var sec = (now - _prevNetTime).TotalSeconds;
+                if (sec > 0.2)
+                {
+                    down = (long)Math.Max(0, (rx - _prevNetRx) / sec);
+                    up = (long)Math.Max(0, (tx - _prevNetTx) / sec);
+                }
+            }
+
+            _prevNetRx = rx;
+            _prevNetTx = tx;
+            _prevNetTime = now;
+            return (down, up);
+        }
+        catch (Exception)
+        {
+            return (0, 0);
         }
     }
 

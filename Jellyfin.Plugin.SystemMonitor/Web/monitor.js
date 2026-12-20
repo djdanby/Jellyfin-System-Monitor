@@ -57,7 +57,8 @@
         + '#' + ID + ' .sysmon-needle{transition:transform .6s ease;transform-origin:12px 13.5px}'
         + '#' + DROP_ID + '{position:fixed;z-index:99998;min-width:15em;padding:.7em .9em;border-radius:.6em;background:#1f1f1f;color:#eee;'
         + 'box-shadow:0 .5em 2em rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1);font-size:.92em;font-variant-numeric:tabular-nums}'
-        + '#' + DROP_ID + ' .sysmon-drow{display:grid;grid-template-columns:3em 1fr 3.2em;align-items:center;gap:.6em;margin:.35em 0}'
+        + '#' + DROP_ID + ' .sysmon-drow{display:grid;grid-template-columns:3em 1fr minmax(3.2em,auto);align-items:center;gap:.6em;margin:.35em 0}'
+        + '#' + DROP_ID + '.sysmon-wide .sysmon-drow{grid-template-columns:3em 1fr 6.6em}'
         + '#' + DROP_ID + ' .sysmon-dlabel{font-weight:600;opacity:.8;overflow:hidden;text-overflow:ellipsis}'
         + '#' + DROP_ID + ' .sysmon-dhead{margin:.7em 0 .2em;padding-top:.5em;border-top:1px solid rgba(255,255,255,.12);font-size:.85em;opacity:.7;font-weight:600;letter-spacing:.03em}'
         + '#' + DROP_ID + ' .sysmon-dbar{height:.55em;border-radius:.3em;background:rgba(255,255,255,.13);overflow:hidden;position:relative}'
@@ -97,6 +98,23 @@
         if (bytes >= 1099511627776) { return fmt(bytes / 1099511627776, bytes >= 10995116277760 ? 1 : 2) + ' TB'; }
         return fmt(bytes / 1073741824, bytes >= 107374182400 ? 0 : 1) + ' GB';
     }
+    // Netzwerk: Geschwindigkeit als Text (Mbit/s oder MB/s) und als Anteil an der eingestellten Leitung
+    function speed(bps) {
+        bps = bps || 0;
+        if (settings && settings.netUnit === 'mb') {
+            var mb = bps / 1048576;
+            if (mb < 1) { return fmt(bps / 1024, 0) + ' KB/s'; }
+            return fmt(mb, mb >= 100 ? 0 : 1) + ' MB/s';
+        }
+        var mbit = bps * 8 / 1000000;
+        if (mbit < 1) { return fmt(bps * 8 / 1000, 0) + ' kbit/s'; }
+        return fmt(mbit, mbit >= 100 ? 0 : 1) + ' Mbit/s';
+    }
+    function netPct(bps) {
+        var max = (settings && settings.netMax) || 1000;
+        return Math.max(0, Math.min(100, (bps || 0) * 8 / 1000000 / max * 100));
+    }
+
     function disks(data) { return (settings && settings.disk && data && data.disks) ? data.disks : []; }
     // Alle angezeigten Laufwerke zusammen (für die Leiste oben)
     function diskSum(list) {
@@ -424,6 +442,7 @@
         var hw = data.hw !== false && s.ramTotal > 0;
         var ramP = s.ramTotal > 0 ? s.ramUsed * 100 / s.ramTotal : (s.ramP || 0);
         d.textContent = '';
+        d.classList.toggle('sysmon-wide', !!(settings.netDown || settings.netUp));
         function row(label, p, sub, valText, isDisk) {
             var r = el('div', 'sysmon-drow');
             var lb = el('span', 'sysmon-dlabel', label);
@@ -447,6 +466,8 @@
             row('GPU', s.gpu, (s.gpuVideo > 0 ? T('video') + ' ' + fmt(s.gpuVideo, 0) + ' %' : '') + (hw && s.gpuMem > 0 ? (s.gpuVideo > 0 ? ' · ' : '') + gb(s.gpuMem) + ' GB' : ''));
         }
         if (settings.proc) { row('JLF', s.procCpu, hw && s.procRam > 0 ? gb(s.procRam) + ' GB RAM' : ''); }
+        if (settings.netDown) { row('DL', netPct(s.netDown), '', speed(s.netDown)); }
+        if (settings.netUp) { row('UL', netPct(s.netUp), '', speed(s.netUp)); }
         var dl = disks(data);
         if (dl.length) {
             d.appendChild(el('div', 'sysmon-dhead', T('d_head')));
@@ -487,7 +508,8 @@
             if (!vals.length) { vals.push(s.cpu); }
             w.innerHTML = gaugeSvg(Math.max.apply(null, vals));
             w.title = T('tt_title') + (settings.cpu ? '\nCPU: ' + fmt(s.cpu, 0) + ' %' : '') + (settings.ram ? '\nRAM: ' + fmt(ramP, 0) + ' %' : '')
-                + (settings.gpu !== false && s.gpu >= 0 ? '\nGPU: ' + fmt(s.gpu, 0) + ' %' : '') + diskTip(data) + '\n\n' + T('ic_click');
+                + (settings.gpu !== false && s.gpu >= 0 ? '\nGPU: ' + fmt(s.gpu, 0) + ' %' : '')
+                + (settings.netDown || settings.netUp ? '\n' + T('n_head') + ': ↓ ' + speed(s.netDown) + ' · ↑ ' + speed(s.netUp) : '') + diskTip(data) + '\n\n' + T('ic_click');
             return w;
         }
         var parts = [];
@@ -515,6 +537,9 @@
             p.appendChild(el('span', 'sysmon-sub', fmt(s.procCpu, 0) + ' %' + (hw && s.procRam > 0 ? ' · ' + gb(s.procRam) + ' GB' : '')));
             parts.push(p);
         }
+        // Netzwerk: Download (DL) und Upload (UL)
+        if (settings.netDown) { parts.push(item('DL', netPct(s.netDown), speed(s.netDown))); }
+        if (settings.netUp) { parts.push(item('UL', netPct(s.netUp), speed(s.netUp))); }
         // Festplatten: ein eigenes Symbol je Laufwerk (C:, D: …), ganz hinten
         if (!settings.diskMenu) {
             disks(data).forEach(function (x) {
@@ -534,6 +559,7 @@
                 + (hw && s.gpuMem > 0 ? ' · ' + gb(s.gpuMem) + ' GB ' + T('gpu_mem') : '') + (hw && data.gpuName ? '\n' + data.gpuName : '');
         }
         tip += '\n' + T('tt_proc') + ': ' + fmt(s.procCpu, 1) + ' % CPU' + (hw && s.procRam > 0 ? ' · ' + gb(s.procRam) + ' GB RAM' : '');
+        if (settings.netDown || settings.netUp) { tip += '\n' + T('n_head') + ': ↓ ' + speed(s.netDown) + ' · ↑ ' + speed(s.netUp); }
         tip += diskTip(data);
         if (dropMode()) { tip += '\n\n' + T('ic_click'); } else if (settings.popup) { tip += '\n\n' + T('tt_click'); }
         if (view.style !== wanted().style || view.values !== wanted().values) { tip += '\n' + T('tt_auto'); }
@@ -626,6 +652,8 @@
         }
         rows.push([T('r_jcpu'), fmt(s.procCpu, 1) + ' %']);
         if (hw && s.procRam > 0) { rows.push([T('r_jram'), gb(s.procRam) + ' GB']); }
+        if (settings.netDown) { rows.push([T('r_down'), speed(s.netDown)]); }
+        if (settings.netUp) { rows.push([T('r_up'), speed(s.netUp)]); }
         disks(data).forEach(function (x) {
             var dt = diskText(x, hw, false);
             rows.push([T('d_one') + ' ' + x.name, dt.txt + (dt.sub && hw ? ' · ' + dt.sub : '')]);
@@ -765,6 +793,8 @@
         if (allowed.ram) { group.appendChild(row(T('u_show_ram'), check('showRam', !me.hideRam))); }
         if (allowed.gpu) { group.appendChild(row(T('u_show_gpu'), check('showGpu', !me.hideGpu))); }
         if (allowed.proc) { group.appendChild(row(T('u_show_proc'), check('showProc', !me.hideProc))); }
+        if (allowed.netDown) { group.appendChild(row(T('u_show_down'), check('showNetDown', !me.hideNetDown))); }
+        if (allowed.netUp) { group.appendChild(row(T('u_show_up'), check('showNetUp', !me.hideNetUp))); }
         if (allowed.disk) { group.appendChild(row(T('u_show_disk'), check('showDisk', !me.hideDisk))); }
         var h2 = el('div', '', T('u_look')); h2.style.cssText = 'font-weight:600;margin-top:.8em';
         group.appendChild(h2);
@@ -809,6 +839,8 @@
                 HideGpu: value('showGpu') === false,
                 HideProc: value('showProc') === false,
                 HideDisk: value('showDisk') === false,
+                HideNetDown: value('showNetDown') === false,
+                HideNetUp: value('showNetUp') === false,
                 DiskDisplay: value('diskDisplay') || '',
                 Position: value('position') || '',
                 Style: value('style') || '',
@@ -818,7 +850,7 @@
         }
         panel.addEventListener('change', function () { sync(); save(collect()); });
         reset.addEventListener('click', function () {
-            save({ HideAll: false, HideCpu: false, HideRam: false, HideGpu: false, HideProc: false, HideDisk: false, DiskDisplay: '', Position: '', Style: '', RamDisplay: '', Popup: '' });
+            save({ HideAll: false, HideCpu: false, HideRam: false, HideGpu: false, HideProc: false, HideDisk: false, HideNetDown: false, HideNetUp: false, DiskDisplay: '', Position: '', Style: '', RamDisplay: '', Popup: '' });
             setTimeout(function () { removePrefsPanel(); }, 600);
         });
         head.addEventListener('click', function () { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; });

@@ -65,6 +65,11 @@
                         <div class="sm-v" id="SmProc">–</div>
                         <div class="sm-sub" id="SmProcSub">&nbsp;</div>
                     </div>
+                    <div class="sm-card">
+                        <div class="sm-k" data-i18n="n_head"></div>
+                        <div class="sm-v" style="font-size:1.25em">↓ <span id="SmDown">–</span></div>
+                        <div class="sm-v" style="font-size:1.25em">↑ <span id="SmUp">–</span></div>
+                    </div>
                 </div>
                 <div class="sm-card" id="SmDiskCard" style="display:none;margin:-.5em 0 1.5em;">
                     <div class="sm-k" data-i18n="d_head"></div>
@@ -163,6 +168,29 @@
                     <div style="font-weight:600;margin-top:1em;" data-i18n="l_diskusers"></div>
                     <div class="fieldDescription" data-i18n="l_diskusers_d"></div>
                     <div class="sm-list" id="SmUserList"></div>
+
+                    <h3 class="sm-h" data-i18n="n_head"></h3>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label"><input id="ShowNetDown" type="checkbox" is="emby-checkbox" /><span data-i18n="o_down"></span></label>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="ShowNetUp" type="checkbox" is="emby-checkbox" /><span data-i18n="o_up"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_net_d"></div>
+                    </div>
+                    <div class="sm-row">
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="NetUnit" data-i18n="l_netunit"></label>
+                            <select is="emby-select" id="NetUnit" class="emby-select-withcolor emby-select">
+                                <option value="mbit">Mbit/s</option>
+                                <option value="mb">MB/s</option>
+                            </select>
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="NetMaxMbit" data-i18n="l_netmax"></label>
+                            <input id="NetMaxMbit" type="number" is="emby-input" min="1" max="100000" step="1" />
+                            <div class="fieldDescription" data-i18n="l_netmax_d"></div>
+                        </div>
+                    </div>
 
                     <h3 class="sm-h" data-i18n="h_refresh"></h3>
                     <div class="sm-row">
@@ -299,6 +327,8 @@
                                     + '<span><b style="color:' + col(x.p) + '">' + fmt(x.p, 0) + ' %</b> · ' + (x.total > 0 ? size(x.total - x.used) + ' ' + T('d_free') : '') + '</span></div>';
                             }).join('');
                             if (!drivesShown) { drawDrives(d.allDisks); }
+                            page.querySelector('#SmDown').textContent = netSpeed(s.netDown || 0);
+                            page.querySelector('#SmUp').textContent = netSpeed(s.netUp || 0);
                             page.querySelector('#SmProc').textContent = fmt(s.procCpu, 1) + ' %';
                             page.querySelector('#SmProcSub').textContent = s.procRam > 0 ? gb(s.procRam) + ' ' + T('gb_ram') : '\u00a0';
                         } else if (d && !d.enabled) {
@@ -310,6 +340,10 @@
 
                 function check(id, v) { page.querySelector('#' + id).checked = !!v; }
                 function val(id, v) { page.querySelector('#' + id).value = v; }
+                function netSpeed(bps) {
+                    if (page.querySelector('#NetUnit').value === 'mb') { var mb = bps / 1048576; return mb < 1 ? fmt(bps / 1024, 0) + ' KB/s' : fmt(mb, mb >= 100 ? 0 : 1) + ' MB/s'; }
+                    var mbit = bps * 8 / 1000000; return mbit < 1 ? fmt(bps * 8 / 1000, 0) + ' kbit/s' : fmt(mbit, mbit >= 100 ? 0 : 1) + ' Mbit/s';
+                }
                 function num(id, def, min, max) {
                     var n = parseInt(page.querySelector('#' + id).value, 10);
                     return isNaN(n) ? def : Math.min(max, Math.max(min, n));
@@ -332,6 +366,10 @@
                         check('ShowRam', c.ShowRam !== false);
                         check('ShowGpu', c.ShowGpu !== false);
                         check('ShowJellyfinProcess', c.ShowJellyfinProcess);
+                        check('ShowNetDown', c.ShowNetDown !== false);
+                        check('ShowNetUp', c.ShowNetUp !== false);
+                        val('NetUnit', c.NetUnit === 'mb' ? 'mb' : 'mbit');
+                        val('NetMaxMbit', c.NetMaxMbit || 1000);
                         check('EnablePopup', c.EnablePopup);
                         check('AutoCompact', c.AutoCompact !== false);
                         val('Position', c.Position || 'right');
@@ -380,6 +418,10 @@
                         c.ShowRam = page.querySelector('#ShowRam').checked;
                         c.ShowGpu = page.querySelector('#ShowGpu').checked;
                         c.ShowJellyfinProcess = page.querySelector('#ShowJellyfinProcess').checked;
+                        c.ShowNetDown = page.querySelector('#ShowNetDown').checked;
+                        c.ShowNetUp = page.querySelector('#ShowNetUp').checked;
+                        c.NetUnit = page.querySelector('#NetUnit').value;
+                        c.NetMaxMbit = num('NetMaxMbit', 1000, 1, 100000);
                         c.EnablePopup = page.querySelector('#EnablePopup').checked;
                         c.AutoCompact = page.querySelector('#AutoCompact').checked;
                         c.MiniShowValues = true;

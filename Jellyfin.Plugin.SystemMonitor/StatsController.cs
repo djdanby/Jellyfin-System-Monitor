@@ -99,6 +99,10 @@ public class StatsController : ControllerBase
             ram = config.ShowRam && !me.HideRam,
             gpu = config.ShowGpu && !me.HideGpu,
             proc = config.ShowJellyfinProcess && !me.HideProc,
+            netDown = config.ShowNetDown && !me.HideNetDown,
+            netUp = config.ShowNetUp && !me.HideNetUp,
+            netUnit = config.NetUnit == "mb" ? "mb" : "mbit",
+            netMax = Math.Clamp(config.NetMaxMbit, 1, 100000),
             hideAll = me.HideAll,
             ramDisplay = hw ? Pick(me.RamDisplay, config.RamDisplay, RamModes) : "percent",
             position = Pick(me.Position, config.Position, new[] { "left", "right" }),
@@ -119,17 +123,17 @@ public class StatsController : ControllerBase
             lang = config.Language,
             hw,
             settings,
-            allowed = new { cpu = config.ShowCpu, ram = config.ShowRam, gpu = config.ShowGpu && GpuReader.Available, proc = config.ShowJellyfinProcess, disk = diskAllowed },
+            allowed = new { cpu = config.ShowCpu, ram = config.ShowRam, gpu = config.ShowGpu && GpuReader.Available, proc = config.ShowJellyfinProcess, netDown = config.ShowNetDown, netUp = config.ShowNetUp, disk = diskAllowed },
             admin = new { position = config.Position, style = config.Style, ramDisplay = config.RamDisplay, popup = config.EnablePopup, diskDisplay = config.DiskDisplay },
-            me = new { hideAll = me.HideAll, hideCpu = me.HideCpu, hideRam = me.HideRam, hideGpu = me.HideGpu, hideProc = me.HideProc, hideDisk = me.HideDisk, position = me.Position, style = me.Style, ramDisplay = me.RamDisplay, diskDisplay = me.DiskDisplay, popup = me.Popup },
+            me = new { hideAll = me.HideAll, hideCpu = me.HideCpu, hideRam = me.HideRam, hideGpu = me.HideGpu, hideProc = me.HideProc, hideNetDown = me.HideNetDown, hideNetUp = me.HideNetUp, hideDisk = me.HideDisk, position = me.Position, style = me.Style, ramDisplay = me.RamDisplay, diskDisplay = me.DiskDisplay, popup = me.Popup },
             disks,
             allDisks = isAdmin ? DiskReader.All().Select(d => new { id = d.Id, label = d.Label, total = d.Total }).ToArray() : null,
             cores = hw ? SystemSampler.Cores : 0,
             now = s is null ? null : (hw
-                ? new { time = s.Time, cpu = s.Cpu, ramP, ramUsed = s.RamUsed, ramTotal = s.RamTotal, procCpu = s.ProcCpu, procRam = s.ProcRam, gpu = s.Gpu, gpuVideo = s.GpuVideo, gpuMem = s.GpuMem }
-                : (object)new { time = s.Time, cpu = s.Cpu, ramP, ramUsed = 0L, ramTotal = 0L, procCpu = s.ProcCpu, procRam = 0L, gpu = s.Gpu, gpuVideo = s.GpuVideo, gpuMem = 0L }),
+                ? new { time = s.Time, cpu = s.Cpu, ramP, ramUsed = s.RamUsed, ramTotal = s.RamTotal, procCpu = s.ProcCpu, procRam = s.ProcRam, gpu = s.Gpu, gpuVideo = s.GpuVideo, gpuMem = s.GpuMem, netDown = s.NetDown, netUp = s.NetUp }
+                : (object)new { time = s.Time, cpu = s.Cpu, ramP, ramUsed = 0L, ramTotal = 0L, procCpu = s.ProcCpu, procRam = 0L, gpu = s.Gpu, gpuVideo = s.GpuVideo, gpuMem = 0L, netDown = s.NetDown, netUp = s.NetUp }),
             gpuName = hw && GpuReader.Available ? GpuReader.Name : string.Empty,
-            history = history ? SystemSampler.GetHistory().Select(h => new[] { h.Cpu, h.RamTotal > 0 ? Math.Round(h.RamUsed * 100.0 / h.RamTotal, 1) : 0, h.Gpu }).ToArray() : null,
+            history = history ? SystemSampler.GetHistory().Select(h => new[] { h.Cpu, h.RamTotal > 0 ? Math.Round(h.RamUsed * 100.0 / h.RamTotal, 1) : 0, h.Gpu, h.NetDown, h.NetUp }).ToArray() : null,
         });
     }
 
@@ -167,6 +171,8 @@ public class StatsController : ControllerBase
                 HideRam = prefs.HideRam,
                 HideGpu = prefs.HideGpu,
                 HideProc = prefs.HideProc,
+                HideNetDown = prefs.HideNetDown,
+                HideNetUp = prefs.HideNetUp,
                 HideDisk = prefs.HideDisk,
                 DiskDisplay = Valid(prefs.DiskDisplay, DiskModes),
                 Position = Valid(prefs.Position, new[] { "left", "right" }),
@@ -174,7 +180,7 @@ public class StatsController : ControllerBase
                 RamDisplay = Valid(prefs.RamDisplay, RamModes),
                 Popup = Valid(prefs.Popup, new[] { "on", "off" }),
             };
-            var isDefault = !clean.HideAll && !clean.HideCpu && !clean.HideRam && !clean.HideGpu && !clean.HideProc && !clean.HideDisk
+            var isDefault = !clean.HideAll && !clean.HideCpu && !clean.HideRam && !clean.HideGpu && !clean.HideProc && !clean.HideDisk && !clean.HideNetDown && !clean.HideNetUp
                 && clean.DiskDisplay.Length == 0 && clean.Position.Length == 0 && clean.Style.Length == 0 && clean.RamDisplay.Length == 0 && clean.Popup.Length == 0;
             if (!isDefault)
             {

@@ -54,7 +54,7 @@ public class RepositoryController : ControllerBase
                 guid = plugin.Id.ToString(),
                 name = plugin.Name,
                 description = plugin.Description,
-                overview = "CPU-, RAM-, GPU-Auslastung und Festplattenbelegung des Servers live im Jellyfin-Kopfbereich",
+                overview = "CPU-, RAM-, GPU-Auslastung, Netzwerk und Festplattenbelegung des Servers live im Jellyfin-Kopfbereich",
                 owner = Developer,
                 category = "General",
                 imageUrl = baseUrl + "/SystemMonitor/Repository/logo.png",

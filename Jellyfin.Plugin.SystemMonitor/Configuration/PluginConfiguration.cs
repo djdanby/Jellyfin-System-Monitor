@@ -66,6 +66,18 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether ein Klick den Verlauf (letzte 2 Minuten) öffnet.</summary>
     public bool EnablePopup { get; set; } = true;
 
+    /// <summary>Gets or sets a value indicating whether der Download angezeigt wird.</summary>
+    public bool ShowNetDown { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether der Upload angezeigt wird.</summary>
+    public bool ShowNetUp { get; set; } = true;
+
+    /// <summary>Gets or sets the network unit: "mbit" (Mbit/s) or "mb" (MB/s).</summary>
+    public string NetUnit { get; set; } = "mbit";
+
+    /// <summary>Gets or sets the speed of the internet line in Mbit/s (voller Balken = 100 %).</summary>
+    public int NetMaxMbit { get; set; } = 1000;
+
     /// <summary>Gets or sets a value indicating whether die Festplattenbelegung angezeigt wird.</summary>
     public bool ShowDisk { get; set; } = true;
 
@@ -105,6 +117,12 @@ public class UserDisplayPrefs
 
     /// <summary>Gets or sets a value indicating whether JLF ausgeblendet ist.</summary>
     public bool HideProc { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether der Download ausgeblendet ist.</summary>
+    public bool HideNetDown { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether der Upload ausgeblendet ist.</summary>
+    public bool HideNetUp { get; set; }
 
     /// <summary>Gets or sets a value indicating whether die Festplatten ausgeblendet sind.</summary>
     public bool HideDisk { get; set; }

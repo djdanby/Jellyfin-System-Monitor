@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/djdanby/Jellyfin-System-Monitor/main/logo.png",
     "versions": [
       {
+        "version": "1.0.0.3",
+        "changelog": "New: download and upload speed (DL / UL) in the same style as the other values, each can be switched off (admin and per user), unit Mbit/s or MB/s, adjustable line speed for a full bar. / Neu: Download- und Upload-Geschwindigkeit (DL / UL) im selben Design, einzeln abschaltbar (Admin und Benutzer), Einheit Mbit/s oder MB/s, Leitungsgeschwindigkeit für den vollen Balken einstellbar.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/djdanby/Jellyfin-System-Monitor/releases/download/v1.0.0.3/jellyfin-system-monitor_1.0.0.3.zip",
+        "checksum": "bda5f0a358ade0a7762fea219139ea51",
+        "timestamp": "2026-12-20T19:50:00Z"
+      },
+      {
         "version": "1.0.0.2",
         "changelog": "After the first install only the small gauge icon is shown in the header – one click drops down all values. / Nach der Erstinstallation erscheint oben nur das kleine Tacho-Symbol – ein Klick klappt alle Werte auf.",
         "targetAbi": "12.4.0.0",

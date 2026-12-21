@@ -66,11 +66,26 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether ein Klick den Verlauf (letzte 2 Minuten) öffnet.</summary>
     public bool EnablePopup { get; set; } = true;
 
+    /// <summary>Gets or sets the clock: "off", "hm" (Stunden:Minuten) or "hms" (mit Sekunden).</summary>
+    public string Clock { get; set; } = "off";
+
+    /// <summary>Gets or sets where the clock sits: "with" (in der Anzeige), "left" or "right" (eigenständig in der Kopfleiste).</summary>
+    public string ClockPosition { get; set; } = "with";
+
+    /// <summary>Gets or sets the clock font: "server" (wie der Servername), "sans", "condensed", "mono" or "serif".</summary>
+    public string ClockFont { get; set; } = "server";
+
+    /// <summary>Gets or sets how many pixels the clock is larger (or smaller) than the server name (-6 bis +24).</summary>
+    public int ClockSize { get; set; }
+
     /// <summary>Gets or sets a value indicating whether der Download angezeigt wird.</summary>
     public bool ShowNetDown { get; set; } = true;
 
     /// <summary>Gets or sets a value indicating whether der Upload angezeigt wird.</summary>
     public bool ShowNetUp { get; set; } = true;
+
+    /// <summary>Gets or sets the network adapters that are counted (leer = alle echten Karten, ohne virtuelle).</summary>
+    public List<string> NetAdapters { get; set; } = new();
 
     /// <summary>Gets or sets the network unit: "mbit" (Mbit/s) or "mb" (MB/s).</summary>
     public string NetUnit { get; set; } = "mbit";
@@ -85,7 +100,7 @@ public class PluginConfiguration : BasePluginConfiguration
     public string DiskDisplay { get; set; } = "both";
 
     /// <summary>Gets or sets a value indicating whether die Festplatten nur im Klappmenü stehen (nicht oben in der Leiste).</summary>
-    public bool DiskOnlyInMenu { get; set; }
+    public bool DiskOnlyInMenu { get; set; } = true;
 
     /// <summary>Gets or sets the chosen drives (leer = alle Laufwerke).</summary>
     public List<string> DiskDrives { get; set; } = new();
@@ -117,6 +132,18 @@ public class UserDisplayPrefs
 
     /// <summary>Gets or sets a value indicating whether JLF ausgeblendet ist.</summary>
     public bool HideProc { get; set; }
+
+    /// <summary>Gets or sets the clock ("" = Standard, "off", "hm", "hms").</summary>
+    public string Clock { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the clock position ("" = Standard, "with", "left", "right").</summary>
+    public string ClockPosition { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the clock font ("" = Standard).</summary>
+    public string ClockFont { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the clock size offset in pixels ("" = Standard).</summary>
+    public string ClockSize { get; set; } = string.Empty;
 
     /// <summary>Gets or sets a value indicating whether der Download ausgeblendet ist.</summary>
     public bool HideNetDown { get; set; }

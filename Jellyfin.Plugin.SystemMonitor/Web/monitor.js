@@ -38,6 +38,7 @@
         + '#' + ID + ' .sysmon-mini-v .sysmon-mini-fill{right:0;height:0;background-size:100% 1.7em;background-position:left bottom;background-repeat:no-repeat}'
         + '#' + ID + ' .sysmon-mini-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.68em;font-weight:700;'
         + 'letter-spacing:.04em;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000}'
+        + '#' + ID + ' .sysmon-clock{font-variant-numeric:tabular-nums;white-space:nowrap;margin:0 .35em;letter-spacing:.02em;line-height:1;align-self:center}'
         + '#' + ID + ' .sysmon-mini-lbl{text-shadow:0 0 1px #000,0 0 2px #000,0 0 3px #000,1px 1px 2px #000,-1px -1px 2px #000,1px -1px 2px #000,-1px 1px 2px #000}'
         + '#' + ID + ' .sysmon-sep{width:1px;align-self:stretch;background:rgba(255,255,255,.15)}'
         + '#' + POPUP_ID + '{position:fixed;z-index:99999;width:22em;max-width:92vw;padding:1em 1.1em;border-radius:.6em;background:#1f1f1f;'
@@ -53,6 +54,7 @@
         + 'background:none;color:#eee;font-weight:700;padding:0;line-height:1.4em}'
         + '#' + ID + '.sysmon-iconmode{padding:0;margin:0 .15em;gap:0;background:transparent;border-color:transparent;border-radius:50%;width:2.7em;height:2.7em;justify-content:center;cursor:pointer}'
         + '#' + ID + '.sysmon-iconmode:hover{background:rgba(255,255,255,.1)}'
+        + '#' + ID + '.sysmon-iconmode.sysmon-hasclock{width:auto;border-radius:1.35em;padding:0 .5em 0 0;gap:.1em}'
         + '#' + ID + ' .sysmon-gauge{width:1.75em;height:1.75em;display:block}'
         + '#' + ID + ' .sysmon-needle{transition:transform .6s ease;transform-origin:12px 13.5px}'
         + '#' + DROP_ID + '{position:fixed;z-index:99998;min-width:15em;padding:.7em .9em;border-radius:.6em;background:#1f1f1f;color:#eee;'
@@ -185,8 +187,8 @@
     }
     function inVideo() { return !!osdBar(); }
 
-    function place() {
-        var left = settings && settings.position === 'left' && !inVideo();
+    function place(side) {
+        var left = (side ? side === 'left' : settings && settings.position === 'left') && !inVideo();
         var bar = osdBar() || document.querySelector('header.MuiAppBar-root .MuiToolbar-root');
         if (bar && osdBar() === bar && bar.classList.contains('headerRight')) {
             return { host: bar, before: bar.firstChild };
@@ -254,6 +256,7 @@
     function removeWidget() {
         var w = document.getElementById(ID);
         if (w) { w.remove(); }
+        removeClockBox();
         closePopup();
     }
 
@@ -363,6 +366,7 @@
         if (w) { w.classList.toggle('sysmon-auto', view.style !== want.style || view.values !== want.values); }
         if (!dropMode()) { closeDrop(); }
         if (w) { avoidOverlap(w); }
+        renderClockBox();
         if (popupOpen) { renderPopup(data); }
         if (dropOpen) { renderDrop(data); }
     }
@@ -490,11 +494,91 @@
         d.style.top = (r0.bottom + 6) + 'px';
     }
 
+    // ---------- Digitaluhr ----------
+    // Schrift wie der Servername oben links in der Kopfleiste (Größe, Stärke, Schriftart).
+    function clockText() {
+        var d = new Date();
+        var p = function (n) { return (n < 10 ? '0' : '') + n; };
+        return p(d.getHours()) + ':' + p(d.getMinutes()) + (settings && settings.clock === 'hms' ? ':' + p(d.getSeconds()) : '');
+    }
+    function serverNameStyle() {
+        var name = '';
+        try { name = (api() && api().serverName && api().serverName()) || ''; } catch (e) { name = ''; }
+        var hdr = document.querySelector('header.MuiAppBar-root') || document.querySelector('.skinHeader');
+        if (!hdr) { return null; }
+        var cands = hdr.querySelectorAll('a, h1, h2, h3, .pageTitle, .headerHomeButton, span, div');
+        for (var i = 0; i < cands.length; i++) {
+            var e = cands[i];
+            if (e.closest('#' + ID)) { continue; }
+            var own = '';
+            for (var j = 0; j < e.childNodes.length; j++) { if (e.childNodes[j].nodeType === 3) { own += e.childNodes[j].textContent; } }
+            own = own.trim();
+            if (own && ((name && own === name) || e.classList.contains('pageTitle'))) { return window.getComputedStyle(e); }
+        }
+        return null;
+    }
+    var CLOCK_ID = 'sysmon-clockbox';
+    var CLOCK_FONTS = {
+        sans: '"Noto Sans", "Segoe UI", Roboto, sans-serif',
+        condensed: 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif',
+        mono: 'Consolas, "SF Mono", "Courier New", monospace',
+        serif: 'Georgia, "Times New Roman", serif',
+    };
+    function clockOn() { return !!settings && !!settings.clock && settings.clock !== 'off'; }
+    function clockSeparate() { return clockOn() && (settings.clockPos === 'left' || settings.clockPos === 'right') && !inVideo(); }
+    function styleClock(c) {
+        var cs = serverNameStyle();
+        var base = cs ? parseFloat(cs.fontSize) || 15 : 15;
+        c.style.fontSize = Math.max(8, base + (settings.clockSize || 0)) + 'px';
+        c.style.fontWeight = cs ? cs.fontWeight : '700';
+        c.style.fontFamily = CLOCK_FONTS[settings.clockFont] || (cs ? cs.fontFamily : 'inherit');
+    }
+    // Uhr innerhalb der Anzeige (Standard)
+    function addClock(w) {
+        if (!clockOn() || clockSeparate()) { return; }
+        w.classList.add('sysmon-hasclock');
+        var c = el('span', 'sysmon-clock', clockText());
+        styleClock(c);
+        if (settings.position === 'left') { w.insertBefore(c, w.firstChild); } else { w.appendChild(c); }
+    }
+    // Uhr eigenständig links oder rechts in der Kopfleiste
+    function removeClockBox() {
+        var b = document.getElementById(CLOCK_ID);
+        if (b) { b.remove(); }
+    }
+    function renderClockBox() {
+        if (!clockSeparate()) { removeClockBox(); return; }
+        var p = place(settings.clockPos);
+        if (!p) { removeClockBox(); return; }
+        var b = document.getElementById(CLOCK_ID);
+        if (!b) {
+            b = el('span', 'sysmon-clock');
+            b.id = CLOCK_ID;
+            b.style.cssText = 'display:inline-flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:0 .6em;line-height:1;color:inherit;align-self:center';
+        }
+        var w = document.getElementById(ID);
+        var host = p.host, before = p.before === b ? b.nextSibling : p.before;
+        // Gleiche Seite wie die Anzeige: Uhr außen daneben
+        if (w && w.parentNode === host && settings.clockPos === (settings.position === 'left' ? 'left' : 'right')) {
+            before = settings.clockPos === 'left' ? w : w.nextSibling;
+        }
+        if (b.parentNode !== host || b.nextSibling !== before) {
+            try { host.insertBefore(b, before || null); } catch (e) { host.appendChild(b); }
+        }
+        styleClock(b);
+        b.textContent = clockText();
+    }
+    setInterval(function () {
+        var cl = document.querySelectorAll('#' + ID + ' .sysmon-clock, #' + CLOCK_ID);
+        for (var i = 0; i < cl.length; i++) { cl[i].textContent = clockText(); }
+    }, 1000);
+
     function renderWith(data) {
         var w = ensureWidget();
         if (!w) { return null; }
         var s = data.now;
         w.textContent = '';
+        w.classList.remove('sysmon-hasclock');
         if (!s) { w.appendChild(el('span', 'sysmon-sub', T('measuring'))); return w; }
         var hw = data.hw !== false && s.ramTotal > 0;
         var ramP = s.ramTotal > 0 ? s.ramUsed * 100 / s.ramTotal : (s.ramP || 0);
@@ -507,6 +591,7 @@
             if (settings.gpu !== false && typeof s.gpu === 'number' && s.gpu >= 0) { vals.push(s.gpu); }
             if (!vals.length) { vals.push(s.cpu); }
             w.innerHTML = gaugeSvg(Math.max.apply(null, vals));
+            addClock(w);
             w.title = T('tt_title') + (settings.cpu ? '\nCPU: ' + fmt(s.cpu, 0) + ' %' : '') + (settings.ram ? '\nRAM: ' + fmt(ramP, 0) + ' %' : '')
                 + (settings.gpu !== false && s.gpu >= 0 ? '\nGPU: ' + fmt(s.gpu, 0) + ' %' : '')
                 + (settings.netDown || settings.netUp ? '\n' + T('n_head') + ': ↓ ' + speed(s.netDown) + ' · ↑ ' + speed(s.netUp) : '') + diskTip(data) + '\n\n' + T('ic_click');
@@ -552,6 +637,7 @@
             if (i > 0 && !compact) { w.appendChild(el('span', 'sysmon-sep')); }
             w.appendChild(x);
         });
+        addClock(w);
         var tip = T('tt_title') + '\nCPU: ' + fmt(s.cpu, 1) + ' %' + (hw && data.cores ? ' (' + data.cores + ' ' + T('threads') + ')' : '')
             + '\nRAM: ' + (hw ? gb(s.ramUsed) + ' ' + T('of') + ' ' + gb(s.ramTotal) + ' GB ' + T('used') + ' (' + fmt(ramP, 1) + ' %)' : fmt(ramP, 1) + ' %');
         if (hasGpu) {
@@ -807,6 +893,15 @@
             group.appendChild(select('diskDisplay', me.diskDisplay, [['both', 'dd_both'], ['used', 'dd_used'], ['free', 'dd_free']], admin.diskDisplay || 'both', 'l_diskdisp'));
         }
         group.appendChild(select('popup', me.popup, [['on', 'u_popup_on'], ['off', 'u_popup_off']], admin.popup ? 'on' : 'off', 'u_popup'));
+        // Uhrzeit: eigener Bereich – erst an/aus, darunter die Einstellungen der Uhr
+        var h3 = el('div', '', T('h_clock')); h3.style.cssText = 'font-weight:600;margin-top:.8em';
+        group.appendChild(h3);
+        group.appendChild(select('clock', me.clock, [['off', 'ck_off'], ['hm', 'ck_hm'], ['hms', 'ck_hms']], admin.clock || 'off', 'l_clock'));
+        group.appendChild(select('clockPos', me.clockPos, [['with', 'cp_with'], ['left', 'cp_left'], ['right', 'cp_right']], admin.clockPos || 'with', 'l_clockpos'));
+        group.appendChild(select('clockFont', me.clockFont, [['server', 'cf_server'], ['sans', 'cf_sans'], ['condensed', 'cf_condensed'], ['mono', 'cf_mono'], ['serif', 'cf_serif']], admin.clockFont || 'server', 'l_clockfont'));
+        var sizes = [];
+        for (var sz = -6; sz <= 24; sz += 2) { sizes.push([String(sz), (sz > 0 ? '+' : '') + sz + ' px']); }
+        group.appendChild(select('clockSize', me.clockSize, sizes, String(admin.clockSize || 0), 'l_clocksize', true));
         panel.appendChild(group);
 
         var reset = el('button', 'raised emby-button', T('u_reset'));
@@ -843,6 +938,10 @@
                 HideNetUp: value('showNetUp') === false,
                 DiskDisplay: value('diskDisplay') || '',
                 Position: value('position') || '',
+                Clock: value('clock') || '',
+                ClockPosition: value('clockPos') || '',
+                ClockFont: value('clockFont') || '',
+                ClockSize: value('clockSize') || '',
                 Style: value('style') || '',
                 RamDisplay: value('ramDisplay') || '',
                 Popup: value('popup') || '',
@@ -850,7 +949,7 @@
         }
         panel.addEventListener('change', function () { sync(); save(collect()); });
         reset.addEventListener('click', function () {
-            save({ HideAll: false, HideCpu: false, HideRam: false, HideGpu: false, HideProc: false, HideDisk: false, HideNetDown: false, HideNetUp: false, DiskDisplay: '', Position: '', Style: '', RamDisplay: '', Popup: '' });
+            save({ HideAll: false, HideCpu: false, HideRam: false, HideGpu: false, HideProc: false, HideDisk: false, HideNetDown: false, HideNetUp: false, DiskDisplay: '', Clock: '', ClockPosition: '', ClockFont: '', ClockSize: '', Position: '', Style: '', RamDisplay: '', Popup: '' });
             setTimeout(function () { removePrefsPanel(); }, 600);
         });
         head.addEventListener('click', function () { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; });

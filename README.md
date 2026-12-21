@@ -11,7 +11,7 @@
 **Live CPU, RAM, GPU, network and disk usage of your server – right in the Jellyfin header.**
 **CPU-, RAM-, GPU-Auslastung, Netzwerk und Festplattenbelegung des Servers live – direkt in der Jellyfin-Kopfleiste.**
 
-Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.0.0.3** · 10 languages / Sprachen
+Developer / Entwickler: **RostigerSpieler** · Jellyfin **12.4** · Version **1.0.0.11** · 10 languages / Sprachen
 
 **[English](#english)** · **[Deutsch](#deutsch)**
 
@@ -51,8 +51,9 @@ Shows the server's **CPU, RAM and GPU load, download/upload speed and the usage 
 - **RAM** – memory in use as percent, GB or both
 - **GPU** – graphics load, also integrated graphics (e.g. Ryzen 3400G / Radeon Vega), with graphics memory and the video engine used for hardware transcoding
 - **JLF** (optional) – usage of Jellyfin itself
-- **DL / UL** – download and upload speed of the server (Mbit/s or MB/s); the bar shows the share of your line speed. Each can be switched off
-- **Disks** – one icon per drive (C:, D: …) after CPU, RAM, GPU, JLF, DL and UL: used, free or both, with bars like the other values. Optionally only in the drop-down menu. Drives can be chosen; visible to administrators and the users you allow
+- **Clock** (optional) – small digital clock, with or without seconds; position (inside the display, left or right in the header), font and size (based on the server name) can be set, also per user
+- **DL / UL** – download and upload speed of the server (Mbit/s or MB/s); the bar shows the share of your line speed. Each can be switched off. Only real network adapters are counted (virtual adapters and Windows filter layers are left out); the adapters can be chosen
+- **Disks** – one icon per drive (C:, D: …) after CPU, RAM, GPU, JLF, DL and UL: used, free or both, with bars like the other values. By default only in the drop-down menu, so the header stays tidy (can be changed). Drives can be chosen; visible to administrators and the users you allow
 - **7 styles** – with bars, numbers only (coloured), mini bars horizontal, mini bars vertical, each also without percentage, and a **gauge icon** that drops down the values on click; green → yellow → red gradient
 - **Video player** – when you move the mouse, the display appears top right right before Sync and Cast, in the selected style
 - **Shrinks automatically** – if the header is too full, it switches to mini bars and finally to the gauge icon
@@ -82,7 +83,7 @@ Shows the server's **CPU, RAM and GPU load, download/upload speed and the usage 
 ### Manual
 
 1. Download the ZIP from [Releases](https://github.com/djdanby/Jellyfin-System-Monitor/releases).
-2. Extract it into a folder `Jellyfin System Monitor_1.0.0.3` inside the Jellyfin plugin folder (e.g. `C:\Jellyfin\Server\Data\plugins` or `/var/lib/jellyfin/plugins`).
+2. Extract it into a folder `Jellyfin System Monitor_1.0.0.11` inside the Jellyfin plugin folder (e.g. `C:\Jellyfin\Server\Data\plugins` or `/var/lib/jellyfin/plugins`).
 3. Restart Jellyfin and reload the page in your browser.
 
 ## Settings
@@ -97,10 +98,11 @@ Dashboard → Plugins → **System Monitor** (also in the dashboard menu). Live 
 | No hardware details for regular users | on |
 | Show CPU / RAM / GPU | on / on / on |
 | Jellyfin's own usage (JLF) | off |
+| Clock | off |
 | Download / Upload (DL / UL) | on / on, Mbit/s, line 1000 Mbit/s |
 | Click opens history | on |
 | Show disks | on, used + free, all drives |
-| Disks only in the drop-down menu | off |
+| Disks only in the drop-down menu | on |
 | Who sees the disks | administrators (plus chosen users) |
 | Position | top right (next to the search) |
 | Style | gauge icon (click drops down all values) |
@@ -130,8 +132,9 @@ Dashboard → Plugins → **System Monitor** (also in the dashboard menu). Live 
 - **RAM** – belegter Arbeitsspeicher in Prozent, GB oder beidem
 - **GPU** – Auslastung der Grafik, auch der Grafik im Prozessor (z. B. Ryzen 3400G / Radeon Vega), mit Grafikspeicher und Video-Engine fürs Hardware-Transcoding
 - **JLF** (optional) – Verbrauch nur von Jellyfin selbst
-- **DL / UL** – Download- und Upload-Geschwindigkeit des Servers (Mbit/s oder MB/s); der Balken zeigt den Anteil an deiner Leitung. Beide einzeln abschaltbar
-- **Festplatten** – je Laufwerk ein eigenes Symbol (C:, D: …) nach CPU, RAM, GPU, JLF, DL und UL: belegt, frei oder beides, mit Balken wie die anderen Werte. Auf Wunsch nur im Klappmenü. Laufwerke auswählbar; sichtbar für Administratoren und die Benutzer, die du freigibst
+- **Uhrzeit** (optional) – kleine Digitaluhr, mit oder ohne Sekunden; Position (in der Anzeige, links oder rechts in der Kopfleiste), Schriftart und Größe (ausgehend vom Servernamen) einstellbar, auch pro Benutzer
+- **DL / UL** – Download- und Upload-Geschwindigkeit des Servers (Mbit/s oder MB/s); der Balken zeigt den Anteil an deiner Leitung. Beide einzeln abschaltbar. Gezählt werden nur echte Netzwerkkarten (virtuelle Adapter und Windows-Filterschichten nicht); die Karten sind auswählbar
+- **Festplatten** – je Laufwerk ein eigenes Symbol (C:, D: …) nach CPU, RAM, GPU, JLF, DL und UL: belegt, frei oder beides, mit Balken wie die anderen Werte. Standardmäßig nur im Klappmenü, damit die Kopfleiste nicht überfüllt wird (umstellbar). Laufwerke auswählbar; sichtbar für Administratoren und die Benutzer, die du freigibst
 - **7 Darstellungen** – mit Balken, nur Zahlen (farbig), Mini-Balken waagerecht, Mini-Balken senkrecht, jeweils auch ohne Prozentzahl, und ein **Tacho-Symbol**, das die Werte beim Klick aufklappt; Farbverlauf grün → gelb → rot
 - **Video-Player** – bei Mausbewegung erscheint die Anzeige oben rechts direkt vor Sync und Cast, in der eingestellten Darstellung
 - **Automatisch kleiner** – ist die Kopfleiste zu voll, schaltet die Anzeige auf Mini-Balken und zuletzt auf das Tacho-Symbol um
@@ -152,7 +155,7 @@ Dashboard → Plugins → **System Monitor** (also in the dashboard menu). Live 
 
 **Lokales Repository (ohne GitHub):** Das Plugin stellt seinen Katalog-Eintrag auch selbst vom eigenen Server bereit: `http://DEIN-SERVER:8096/SystemMonitor/Repository/manifest.json` als Repository eintragen – dann stehen Entwickler und Repository auf der Plugin-Seite, auch ohne Internet.
 
-**Manuell:** ZIP aus den [Releases](https://github.com/djdanby/Jellyfin-System-Monitor/releases) in einen Ordner `Jellyfin System Monitor_1.0.0.3` im Jellyfin-Plugin-Ordner entpacken, Jellyfin neu starten und die Seite neu laden.
+**Manuell:** ZIP aus den [Releases](https://github.com/djdanby/Jellyfin-System-Monitor/releases) in einen Ordner `Jellyfin System Monitor_1.0.0.11` im Jellyfin-Plugin-Ordner entpacken, Jellyfin neu starten und die Seite neu laden.
 
 ### Einstellungen
 

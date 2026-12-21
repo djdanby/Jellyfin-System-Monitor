@@ -71,12 +71,38 @@
                         <div class="sm-v" style="font-size:1.25em">↑ <span id="SmUp">–</span></div>
                     </div>
                 </div>
-                <div class="sm-card" id="SmDiskCard" style="display:none;margin:-.5em 0 1.5em;">
-                    <div class="sm-k" data-i18n="d_head"></div>
-                    <div id="SmDisks"></div>
-                </div>
 
                 <form id="SystemMonitorConfigForm">
+                    <h3 class="sm-h" data-i18n="h_disk"></h3>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="ShowDisk" type="checkbox" is="emby-checkbox" /><span data-i18n="o_disk"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_disk_d"></div>
+                    </div>
+                    <div class="sm-card" id="SmDiskCard" style="display:none;margin:.6em 0 1em;">
+                        <div class="sm-k" data-i18n="d_head"></div>
+                        <div id="SmDisks"></div>
+                    </div>
+                    <div class="sm-row">
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="DiskDisplay" data-i18n="l_diskdisp"></label>
+                            <select is="emby-select" id="DiskDisplay" class="emby-select-withcolor emby-select">
+                                <option value="both" data-i18n="dd_both"></option>
+                                <option value="used" data-i18n="dd_used"></option>
+                                <option value="free" data-i18n="dd_free"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="DiskOnlyInMenu" type="checkbox" is="emby-checkbox" /><span data-i18n="o_diskmenu"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_diskmenu_d"></div>
+                    </div>
+                    <div style="font-weight:600;margin-top:1em;" data-i18n="l_drives"></div>
+                    <div class="fieldDescription" data-i18n="l_drives_d"></div>
+                    <div class="sm-list" id="SmDriveList"></div>
+                    <div style="font-weight:600;margin-top:1em;" data-i18n="l_diskusers"></div>
+                    <div class="fieldDescription" data-i18n="l_diskusers_d"></div>
+                    <div class="sm-list" id="SmUserList"></div>
+
                     <h3 class="sm-h" data-i18n="h_display"></h3>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label"><input id="Enabled" type="checkbox" is="emby-checkbox" /><span data-i18n="o_enabled"></span></label>
@@ -143,32 +169,6 @@
                         <div class="fieldDescription checkboxFieldDescription" data-i18n="o_auto_d"></div>
                     </div>
 
-                    <h3 class="sm-h" data-i18n="h_disk"></h3>
-                    <div class="checkboxContainer checkboxContainer-withDescription">
-                        <label class="emby-checkbox-label"><input id="ShowDisk" type="checkbox" is="emby-checkbox" /><span data-i18n="o_disk"></span></label>
-                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_disk_d"></div>
-                    </div>
-                    <div class="sm-row">
-                        <div class="selectContainer">
-                            <label class="selectLabel" for="DiskDisplay" data-i18n="l_diskdisp"></label>
-                            <select is="emby-select" id="DiskDisplay" class="emby-select-withcolor emby-select">
-                                <option value="both" data-i18n="dd_both"></option>
-                                <option value="used" data-i18n="dd_used"></option>
-                                <option value="free" data-i18n="dd_free"></option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="checkboxContainer checkboxContainer-withDescription">
-                        <label class="emby-checkbox-label"><input id="DiskOnlyInMenu" type="checkbox" is="emby-checkbox" /><span data-i18n="o_diskmenu"></span></label>
-                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_diskmenu_d"></div>
-                    </div>
-                    <div style="font-weight:600;margin-top:1em;" data-i18n="l_drives"></div>
-                    <div class="fieldDescription" data-i18n="l_drives_d"></div>
-                    <div class="sm-list" id="SmDriveList"></div>
-                    <div style="font-weight:600;margin-top:1em;" data-i18n="l_diskusers"></div>
-                    <div class="fieldDescription" data-i18n="l_diskusers_d"></div>
-                    <div class="sm-list" id="SmUserList"></div>
-
                     <h3 class="sm-h" data-i18n="n_head"></h3>
                     <div class="checkboxContainer">
                         <label class="emby-checkbox-label"><input id="ShowNetDown" type="checkbox" is="emby-checkbox" /><span data-i18n="o_down"></span></label>
@@ -177,6 +177,9 @@
                         <label class="emby-checkbox-label"><input id="ShowNetUp" type="checkbox" is="emby-checkbox" /><span data-i18n="o_up"></span></label>
                         <div class="fieldDescription checkboxFieldDescription" data-i18n="o_net_d"></div>
                     </div>
+                    <div style="font-weight:600;margin-top:1em;" data-i18n="l_adapters"></div>
+                    <div class="fieldDescription" data-i18n="l_adapters_d"></div>
+                    <div id="SmNetList" style="margin:.4em 0 1em;"></div>
                     <div class="sm-row">
                         <div class="selectContainer">
                             <label class="selectLabel" for="NetUnit" data-i18n="l_netunit"></label>
@@ -189,6 +192,44 @@
                             <label class="inputLabel inputLabelUnfocused" for="NetMaxMbit" data-i18n="l_netmax"></label>
                             <input id="NetMaxMbit" type="number" is="emby-input" min="1" max="100000" step="1" />
                             <div class="fieldDescription" data-i18n="l_netmax_d"></div>
+                        </div>
+                    </div>
+
+                    <h3 class="sm-h" data-i18n="h_clock"></h3>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input id="ClockOn" type="checkbox" is="emby-checkbox" /><span data-i18n="o_clock"></span></label>
+                        <div class="fieldDescription checkboxFieldDescription" data-i18n="o_clock_d"></div>
+                    </div>
+                    <div id="SmClockOpts" class="sm-row" style="padding-left:2.2em;">
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="Clock" data-i18n="l_clockfmt"></label>
+                            <select is="emby-select" id="Clock" class="emby-select-withcolor emby-select">
+                                <option value="hm" data-i18n="ck_hm"></option>
+                                <option value="hms" data-i18n="ck_hms"></option>
+                            </select>
+                        </div>
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="ClockPosition" data-i18n="l_clockpos"></label>
+                            <select is="emby-select" id="ClockPosition" class="emby-select-withcolor emby-select">
+                                <option value="with" data-i18n="cp_with"></option>
+                                <option value="left" data-i18n="cp_left"></option>
+                                <option value="right" data-i18n="cp_right"></option>
+                            </select>
+                        </div>
+                        <div class="selectContainer">
+                            <label class="selectLabel" for="ClockFont" data-i18n="l_clockfont"></label>
+                            <select is="emby-select" id="ClockFont" class="emby-select-withcolor emby-select">
+                                <option value="server" data-i18n="cf_server"></option>
+                                <option value="sans" data-i18n="cf_sans"></option>
+                                <option value="condensed" data-i18n="cf_condensed"></option>
+                                <option value="mono" data-i18n="cf_mono"></option>
+                                <option value="serif" data-i18n="cf_serif"></option>
+                            </select>
+                        </div>
+                        <div class="inputContainer">
+                            <label class="inputLabel inputLabelUnfocused" for="ClockSize" data-i18n="l_clocksize"></label>
+                            <input id="ClockSize" type="number" is="emby-input" min="-6" max="24" step="1" />
+                            <div class="fieldDescription" data-i18n="l_clocksize_d"></div>
                         </div>
                     </div>
 
@@ -234,7 +275,44 @@
                 var liveTimer = null;
                 var warn = 70, crit = 90;
                 var I18N = null, lang = 'de', version = '';
-                var cfgDrives = [], cfgUsers = [], drivesShown = false;
+                var cfgDrives = [], cfgUsers = [], drivesShown = false, cfgNets = [], netsShown = false;
+                var netsAll = false;
+                function drawNets(list) {
+                    var box = page.querySelector('#SmNetList');
+                    if (!list) { return; }
+                    if (!netsShown) {
+                        // Nur echte, benutzte Karten zeigen; virtuelle Adapter, Filter-Schichten und unbenutzte
+                        // Karten erst auf Wunsch (gewählte Karten bleiben immer sichtbar).
+                        var main = [], more = [];
+                        list.forEach(function (n) {
+                            var picked = cfgNets.indexOf(n.id) >= 0;
+                            if (picked || (!n.isVirtual && (n.total || 0) > 0)) { main.push(n); } else { more.push(n); }
+                        });
+                        var line = function (n) {
+                            var on = cfgNets.length ? cfgNets.indexOf(n.id) >= 0 : !n.isVirtual;
+                            return '<label class="sm-dk" style="grid-template-columns:1.6em 1fr 13em;cursor:pointer"><input type="checkbox" data-net="' + esc(n.id) + '" data-virtual="' + (n.isVirtual ? '1' : '0') + '"' + (on ? ' checked' : '') + ' style="width:1.15em;height:1.15em;accent-color:#00a4dc">'
+                                + '<span><b>' + esc(n.name) + '</b> <span style="opacity:.6">' + esc(n.description) + (n.isVirtual ? ' · ' + esc(T('a_virtual')) : '') + '</span></span>'
+                                + '<span data-rate="' + esc(n.id) + '" style="text-align:right"></span></label>';
+                        };
+                        box.innerHTML = main.map(line).join('')
+                            + (more.length ? '<div id="SmNetMore" style="display:' + (netsAll ? 'block' : 'none') + ';opacity:.8">' + more.map(line).join('') + '</div>'
+                                + '<a href="#" id="SmNetToggle" style="display:inline-block;margin-top:.4em;color:#00a4dc;font-size:.92em">' + esc(T(netsAll ? 'a_less' : 'a_more').replace('{n}', more.length)) + '</a>' : '');
+                        var tg = box.querySelector('#SmNetToggle');
+                        if (tg) {
+                            tg.addEventListener('click', function (ev) {
+                                ev.preventDefault();
+                                netsAll = !netsAll;
+                                box.querySelector('#SmNetMore').style.display = netsAll ? 'block' : 'none';
+                                tg.textContent = T(netsAll ? 'a_less' : 'a_more').replace('{n}', more.length);
+                            });
+                        }
+                        netsShown = true;
+                    }
+                    list.forEach(function (n) {
+                        var e = box.querySelector('[data-rate="' + n.id.replace(/"/g, '') + '"]');
+                        if (e) { e.textContent = '↓ ' + netSpeed(n.down) + ' · ↑ ' + netSpeed(n.up); }
+                    });
+                }
                 function size(b) { return b >= 1099511627776 ? fmt(b / 1099511627776, 2) + ' TB' : fmt(b / 1073741824, b >= 107374182400 ? 0 : 1) + ' GB'; }
                 function esc(t) { var e = document.createElement('span'); e.textContent = t; return e.innerHTML; }
                 function drawDrives(all) {
@@ -327,6 +405,7 @@
                                     + '<span><b style="color:' + col(x.p) + '">' + fmt(x.p, 0) + ' %</b> · ' + (x.total > 0 ? size(x.total - x.used) + ' ' + T('d_free') : '') + '</span></div>';
                             }).join('');
                             if (!drivesShown) { drawDrives(d.allDisks); }
+                            drawNets(d.netAdapters);
                             page.querySelector('#SmDown').textContent = netSpeed(s.netDown || 0);
                             page.querySelector('#SmUp').textContent = netSpeed(s.netUp || 0);
                             page.querySelector('#SmProc').textContent = fmt(s.procCpu, 1) + ' %';
@@ -340,6 +419,14 @@
 
                 function check(id, v) { page.querySelector('#' + id).checked = !!v; }
                 function val(id, v) { page.querySelector('#' + id).value = v; }
+                // Uhr-Einstellungen nur aktiv, wenn die Uhr eingeschaltet ist
+                function clockOpts() {
+                    var on = page.querySelector('#ClockOn').checked;
+                    var box = page.querySelector('#SmClockOpts');
+                    box.style.opacity = on ? '' : '.45';
+                    Array.prototype.forEach.call(box.querySelectorAll('select, input'), function (e) { e.disabled = !on; });
+                }
+                page.querySelector('#ClockOn').addEventListener('change', clockOpts);
                 function netSpeed(bps) {
                     if (page.querySelector('#NetUnit').value === 'mb') { var mb = bps / 1048576; return mb < 1 ? fmt(bps / 1024, 0) + ' KB/s' : fmt(mb, mb >= 100 ? 0 : 1) + ' MB/s'; }
                     var mbit = bps * 8 / 1000000; return mbit < 1 ? fmt(bps * 8 / 1000, 0) + ' kbit/s' : fmt(mbit, mbit >= 100 ? 0 : 1) + ' Mbit/s';
@@ -369,11 +456,19 @@
                         check('ShowNetDown', c.ShowNetDown !== false);
                         check('ShowNetUp', c.ShowNetUp !== false);
                         val('NetUnit', c.NetUnit === 'mb' ? 'mb' : 'mbit');
+                        cfgNets = c.NetAdapters || [];
+                        netsShown = false;
                         val('NetMaxMbit', c.NetMaxMbit || 1000);
                         check('EnablePopup', c.EnablePopup);
                         check('AutoCompact', c.AutoCompact !== false);
                         val('Position', c.Position || 'right');
                         val('Style', c.Style || 'icon');
+                        check('ClockOn', !!c.Clock && c.Clock !== 'off');
+                        val('Clock', c.Clock === 'hms' ? 'hms' : 'hm');
+                        clockOpts();
+                        val('ClockPosition', c.ClockPosition || 'with');
+                        val('ClockFont', c.ClockFont || 'server');
+                        val('ClockSize', c.ClockSize || 0);
                         if (c.MiniShowValues === false && (c.Style === 'mini-h' || c.Style === 'mini-v')) { val('Style', c.Style + '-only'); }
                         val('RamDisplay', c.RamDisplay || 'both');
                         check('ShowDisk', c.ShowDisk !== false);
@@ -421,6 +516,20 @@
                         c.ShowNetDown = page.querySelector('#ShowNetDown').checked;
                         c.ShowNetUp = page.querySelector('#ShowNetUp').checked;
                         c.NetUnit = page.querySelector('#NetUnit').value;
+                        c.Clock = page.querySelector('#ClockOn').checked ? page.querySelector('#Clock').value : 'off';
+                        c.ClockPosition = page.querySelector('#ClockPosition').value;
+                        c.ClockFont = page.querySelector('#ClockFont').value;
+                        c.ClockSize = num('ClockSize', 0, -6, 24);
+                        if (netsShown) {
+                            var all = page.querySelectorAll('#SmNetList input');
+                            var picked = Array.prototype.filter.call(all, function (e) { return e.checked; }).map(function (e) { return e.getAttribute('data-net'); });
+                            // Entspricht die Auswahl der Vorgabe (alle echten Karten), nichts fest speichern –
+                            // dann passt sich die Messung später automatisch an (neue Karte, Updates).
+                            var def = Array.prototype.filter.call(all, function (e) { return e.getAttribute('data-virtual') !== '1'; }).map(function (e) { return e.getAttribute('data-net'); });
+                            if (picked.length === def.length && picked.every(function (x) { return def.indexOf(x) >= 0; })) { picked = []; }
+                            c.NetAdapters = picked;
+                            cfgNets = picked;
+                        }
                         c.NetMaxMbit = num('NetMaxMbit', 1000, 1, 100000);
                         c.EnablePopup = page.querySelector('#EnablePopup').checked;
                         c.AutoCompact = page.querySelector('#AutoCompact').checked;

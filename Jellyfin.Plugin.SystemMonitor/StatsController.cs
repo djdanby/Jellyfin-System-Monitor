@@ -21,6 +21,9 @@ public class StatsController : ControllerBase
     private static readonly string[] Styles = { "bars", "text", "mini-h", "mini-v", "mini-h-only", "mini-v-only", "icon" };
     private static readonly string[] RamModes = { "both", "percent", "gb" };
     private static readonly string[] DiskModes = { "both", "used", "free" };
+    private static readonly string[] ClockModes = { "off", "hm", "hms" };
+    private static readonly string[] ClockPositions = { "with", "left", "right" };
+    private static readonly string[] ClockFonts = { "server", "sans", "condensed", "mono", "serif" };
     private static readonly Lazy<string> I18nJson = new(() =>
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(typeof(Plugin).Namespace + ".Web.i18n.json");
@@ -99,6 +102,10 @@ public class StatsController : ControllerBase
             ram = config.ShowRam && !me.HideRam,
             gpu = config.ShowGpu && !me.HideGpu,
             proc = config.ShowJellyfinProcess && !me.HideProc,
+            clock = Pick(me.Clock, config.Clock, ClockModes),
+            clockPos = Pick(me.ClockPosition, config.ClockPosition, ClockPositions),
+            clockFont = Pick(me.ClockFont, config.ClockFont, ClockFonts),
+            clockSize = int.TryParse(me.ClockSize, out var cs) ? Math.Clamp(cs, -6, 24) : Math.Clamp(config.ClockSize, -6, 24),
             netDown = config.ShowNetDown && !me.HideNetDown,
             netUp = config.ShowNetUp && !me.HideNetUp,
             netUnit = config.NetUnit == "mb" ? "mb" : "mbit",
@@ -124,9 +131,10 @@ public class StatsController : ControllerBase
             hw,
             settings,
             allowed = new { cpu = config.ShowCpu, ram = config.ShowRam, gpu = config.ShowGpu && GpuReader.Available, proc = config.ShowJellyfinProcess, netDown = config.ShowNetDown, netUp = config.ShowNetUp, disk = diskAllowed },
-            admin = new { position = config.Position, style = config.Style, ramDisplay = config.RamDisplay, popup = config.EnablePopup, diskDisplay = config.DiskDisplay },
-            me = new { hideAll = me.HideAll, hideCpu = me.HideCpu, hideRam = me.HideRam, hideGpu = me.HideGpu, hideProc = me.HideProc, hideNetDown = me.HideNetDown, hideNetUp = me.HideNetUp, hideDisk = me.HideDisk, position = me.Position, style = me.Style, ramDisplay = me.RamDisplay, diskDisplay = me.DiskDisplay, popup = me.Popup },
+            admin = new { position = config.Position, style = config.Style, ramDisplay = config.RamDisplay, popup = config.EnablePopup, diskDisplay = config.DiskDisplay, clock = config.Clock, clockPos = config.ClockPosition, clockFont = config.ClockFont, clockSize = config.ClockSize },
+            me = new { hideAll = me.HideAll, hideCpu = me.HideCpu, hideRam = me.HideRam, hideGpu = me.HideGpu, hideProc = me.HideProc, hideNetDown = me.HideNetDown, hideNetUp = me.HideNetUp, hideDisk = me.HideDisk, position = me.Position, style = me.Style, ramDisplay = me.RamDisplay, diskDisplay = me.DiskDisplay, clock = me.Clock, clockPos = me.ClockPosition, clockFont = me.ClockFont, clockSize = me.ClockSize, popup = me.Popup },
             disks,
+            netAdapters = isAdmin ? SystemSampler.Adapters.Select(n => new { id = n.Id, name = n.Name, description = n.Description, isVirtual = n.Virtual, counted = n.Counted, down = n.Down, up = n.Up, link = n.LinkSpeed, total = n.Total }).ToArray() : null,
             allDisks = isAdmin ? DiskReader.All().Select(d => new { id = d.Id, label = d.Label, total = d.Total }).ToArray() : null,
             cores = hw ? SystemSampler.Cores : 0,
             now = s is null ? null : (hw
@@ -171,6 +179,10 @@ public class StatsController : ControllerBase
                 HideRam = prefs.HideRam,
                 HideGpu = prefs.HideGpu,
                 HideProc = prefs.HideProc,
+                Clock = Valid(prefs.Clock, ClockModes),
+                ClockPosition = Valid(prefs.ClockPosition, ClockPositions),
+                ClockFont = Valid(prefs.ClockFont, ClockFonts),
+                ClockSize = int.TryParse(prefs.ClockSize, out var csz) ? Math.Clamp(csz, -6, 24).ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty,
                 HideNetDown = prefs.HideNetDown,
                 HideNetUp = prefs.HideNetUp,
                 HideDisk = prefs.HideDisk,
@@ -181,7 +193,7 @@ public class StatsController : ControllerBase
                 Popup = Valid(prefs.Popup, new[] { "on", "off" }),
             };
             var isDefault = !clean.HideAll && !clean.HideCpu && !clean.HideRam && !clean.HideGpu && !clean.HideProc && !clean.HideDisk && !clean.HideNetDown && !clean.HideNetUp
-                && clean.DiskDisplay.Length == 0 && clean.Position.Length == 0 && clean.Style.Length == 0 && clean.RamDisplay.Length == 0 && clean.Popup.Length == 0;
+                && clean.DiskDisplay.Length == 0 && clean.Clock.Length == 0 && clean.ClockPosition.Length == 0 && clean.ClockFont.Length == 0 && clean.ClockSize.Length == 0 && clean.Position.Length == 0 && clean.Style.Length == 0 && clean.RamDisplay.Length == 0 && clean.Popup.Length == 0;
             if (!isDefault)
             {
                 config.UserPrefs.Add(clean);

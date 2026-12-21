@@ -23,6 +23,20 @@ namespace Jellyfin.Plugin.SystemMonitor;
 /// <param name="GpuMem">Belegter Grafikspeicher in Bytes.</param>
 /// <param name="NetDown">Download aller Netzwerkkarten in Bytes pro Sekunde.</param>
 /// <param name="NetUp">Upload aller Netzwerkkarten in Bytes pro Sekunde.</param>
+/// <summary>
+/// Eine Netzwerkkarte mit ihrer zuletzt gemessenen Geschwindigkeit.
+/// </summary>
+/// <param name="Id">Kennung.</param>
+/// <param name="Name">Name (z. B. "Ethernet").</param>
+/// <param name="Description">Beschreibung (z. B. Kartenmodell).</param>
+/// <param name="Virtual">Sieht nach virtuellem Adapter aus.</param>
+/// <param name="Counted">Wird mitgezählt.</param>
+/// <param name="Down">Download in Bytes pro Sekunde.</param>
+/// <param name="Up">Upload in Bytes pro Sekunde.</param>
+/// <param name="LinkSpeed">Verbindungsgeschwindigkeit in Bit/s.</param>
+/// <param name="Total">Bisher insgesamt übertragene Bytes (0 = nie benutzt).</param>
+public record NetAdapter(string Id, string Name, string Description, bool Virtual, bool Counted, long Down, long Up, long LinkSpeed, long Total = 0);
+
 public record Sample(long Time, double Cpu, long RamUsed, long RamTotal, double ProcCpu, long ProcRam, double Gpu, double GpuVideo, long GpuMem, long NetDown = 0, long NetUp = 0);
 
 /// <summary>
@@ -44,7 +58,6 @@ public static class SystemSampler
     private static TimeSpan _prevProcCpu;
     private static DateTime _prevProcTime;
     private static long _prevNetRx = -1;
-    private static long _prevNetTx = -1;
     private static DateTime _prevNetTime;
 
     /// <summary>Gets the number of logical processors.</summary>
@@ -145,47 +158,102 @@ public static class SystemSampler
     }
 
     // ---------------- Netzwerk ----------------
-    // Summe aller aktiven Netzwerkkarten (ohne Loopback und Tunnel), als Bytes pro Sekunde.
+    // Je Netzwerkkarte wird die Geschwindigkeit gemessen. Gezählt werden die in den Einstellungen
+    // gewählten Karten, sonst alle echten (physischen) Karten – virtuelle Adapter (Hyper-V, VirtualBox,
+    // VPN, Docker …) würden denselben Verkehr doppelt zählen.
+    private static readonly Dictionary<string, (long Rx, long Tx)> PrevNet = new();
+    private static readonly string[] VirtualHints =
+    {
+        "virtual", "vethernet", "hyper-v", "vmware", "virtualbox", "loopback", "tap-", "tap adapter", "wintun", "wireguard",
+        "tailscale", "zerotier", "bluetooth", "wsl", "docker", "vpn", "pseudo", "teredo", "isatap", "npcap", "miniport", "kernel debug",
+        "filter", "scheduler", "mac layer",
+    };
+
+    private static readonly string[] VirtualPrefixes = { "veth", "docker", "br-", "virbr", "lo", "tun", "tap", "wg", "zt", "tailscale", "vmnet", "vboxnet" };
+
+    /// <summary>Gets the network adapters with their last measured speed (Bytes/s).</summary>
+    public static NetAdapter[] Adapters { get; private set; } = Array.Empty<NetAdapter>();
+
+    /// <summary>Gets a value indicating whether the entry is only a Windows filter layer of a real card (zählt nie).</summary>
+    /// <param name="name">Name.</param>
+    /// <param name="description">Description.</param>
+    /// <returns>True if filter layer.</returns>
+    public static bool IsFilterLayer(string name, string description)
+    {
+        var t = ((name ?? string.Empty) + " " + (description ?? string.Empty)).ToLowerInvariant();
+        return t.Contains("filter", StringComparison.Ordinal) || t.Contains("scheduler", StringComparison.Ordinal) || t.Contains("mac layer", StringComparison.Ordinal);
+    }
+
+    /// <summary>Gets a value indicating whether an adapter looks virtual.</summary>
+    /// <param name="name">Name.</param>
+    /// <param name="description">Description.</param>
+    /// <returns>True if virtual.</returns>
+    public static bool LooksVirtual(string name, string description)
+    {
+        var n = (name ?? string.Empty).ToLowerInvariant();
+        var d = (description ?? string.Empty).ToLowerInvariant();
+        if (VirtualHints.Any(h => n.Contains(h, StringComparison.Ordinal) || d.Contains(h, StringComparison.Ordinal)))
+        {
+            return true;
+        }
+
+        return !OperatingSystem.IsWindows() && VirtualPrefixes.Any(p => n.StartsWith(p, StringComparison.Ordinal));
+    }
+
     private static (long Down, long Up) ReadNetwork()
     {
         try
         {
-            long rx = 0, tx = 0;
+            var now = DateTime.UtcNow;
+            var sec = _prevNetRx >= 0 ? (now - _prevNetTime).TotalSeconds : 0;
+            var chosen = Plugin.Instance?.Configuration.NetAdapters ?? new List<string>();
+            var list = new List<NetAdapter>();
+            long down = 0, up = 0;
             foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
             {
                 if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up
-                    || ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback
-                    || ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Tunnel)
+                    || ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
                 {
                     continue;
                 }
 
+                long rx, tx;
                 try
                 {
                     var st = ni.GetIPStatistics();
-                    rx += st.BytesReceived;
-                    tx += st.BytesSent;
+                    rx = st.BytesReceived;
+                    tx = st.BytesSent;
                 }
                 catch (Exception)
                 {
-                    // Karte nicht lesbar – überspringen
+                    continue;
                 }
-            }
 
-            var now = DateTime.UtcNow;
-            long down = 0, up = 0;
-            if (_prevNetRx >= 0)
-            {
-                var sec = (now - _prevNetTime).TotalSeconds;
-                if (sec > 0.2)
+                long d = 0, u = 0;
+                if (sec > 0.2 && PrevNet.TryGetValue(ni.Id, out var prev))
                 {
-                    down = (long)Math.Max(0, (rx - _prevNetRx) / sec);
-                    up = (long)Math.Max(0, (tx - _prevNetTx) / sec);
+                    d = (long)Math.Max(0, (rx - prev.Rx) / sec);
+                    u = (long)Math.Max(0, (tx - prev.Tx) / sec);
+                }
+
+                PrevNet[ni.Id] = (rx, tx);
+                if (IsFilterLayer(ni.Name, ni.Description))
+                {
+                    continue;
+                }
+
+                var isVirtual = ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Tunnel || LooksVirtual(ni.Name, ni.Description);
+                var counted = chosen.Count > 0 ? chosen.Contains(ni.Id, StringComparer.OrdinalIgnoreCase) : !isVirtual;
+                list.Add(new NetAdapter(ni.Id, ni.Name, ni.Description, isVirtual, counted, d, u, ni.Speed, rx + tx));
+                if (counted)
+                {
+                    down += d;
+                    up += u;
                 }
             }
 
-            _prevNetRx = rx;
-            _prevNetTx = tx;
+            Adapters = list.ToArray();
+            _prevNetRx = 0;
             _prevNetTime = now;
             return (down, up);
         }
